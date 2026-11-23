@@ -719,8 +719,8 @@ bool TMaps::parseAMXMaps(const QString& xmlFilePath)
 
     QFile file(xmlFilePath);
     file.remove();
-    writeMaps(pathname(xmlFilePath), "map_.json");
-    TConfMain::Current().setMapsFileName("map_.json");
+    writeMaps(pathname(xmlFilePath), "maps_.json");
+    TConfMain::Current().setMapsFileName("maps_.json");
     return true;
 }
 
