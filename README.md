@@ -70,7 +70,7 @@ Currently the program is under heavy development and in an early state. At the m
 |Show External Controls|||❌|High||
 |Copy Image to Clipboard|||❌|Low||
 |**Menu: Button**
-|Reset Display|||❌|Low|May be removed because I see no need for this|
+|Reset Display|||❌|Low|Maybe removed because I see no need for this|
 |Display Previous State|||❌|Medium||
 |Display Next State|||❌|Medium||
 |Choose Display State|||❌|Medium||

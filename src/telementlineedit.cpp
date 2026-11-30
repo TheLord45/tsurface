@@ -31,6 +31,7 @@ TElementLineEdit::TElementLineEdit(const QString& text, const QString& name, QWi
     mLine->setText(text);
     mLine->setCursorPosition(0);
     connect(mLine, &QLineEdit::textEdited, this, &TElementLineEdit::onTextChanged);
+    connect(mLine, &QLineEdit::editingFinished, this, &TElementLineEdit::onEditingFinished);
     setFocusProxy(mLine);
 }
 
@@ -64,8 +65,14 @@ void TElementLineEdit::onTextChanged(const QString& text)
         return;
 
     mText = text;
-    emit inputTextChanged(text, mName);
-    emit inputTextChangedInst(text, mName, mInstance);
+}
+
+void TElementLineEdit::onEditingFinished()
+{
+    DECL_TRACER("TElementLineEdit::onEditingFinished()");
+
+    emit inputTextChanged(mText, mName);
+    emit inputTextChangedInst(mText, mName, mInstance);
 }
 
 void TElementLineEdit::setMaxCharacters(int max)

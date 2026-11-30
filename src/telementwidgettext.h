@@ -47,6 +47,7 @@ class TElementWidgetText : public QWidget
     protected:
         // Callbacks
         void onLineEditTextChanged(const QString& text);
+        void onEditingFinished();
         void onPushButtonClicked();
 
     private:

@@ -49,6 +49,7 @@ TElementWidgetFont::TElementWidgetFont(const QFont& font, const QString& name, Q
     layout->addWidget(mButton);
 
     connect(mLine, &QLineEdit::textChanged, this, &TElementWidgetFont::onLineEditTextChanged);
+    connect(mLine, &QLineEdit::editingFinished, this, &TElementWidgetFont::onEditingFinished);
     connect(mButton, &QPushButton::clicked, this, &TElementWidgetFont::onPushButtonClicked);
 }
 
@@ -73,6 +74,12 @@ void TElementWidgetFont::onLineEditTextChanged(const QString& text)
         return;
 
     mFont.setFamily(TFonts::getFontBaseName(text));
+}
+
+void TElementWidgetFont::onEditingFinished()
+{
+    DECL_TRACER("TElementWidgetFont::onEditingFinished()");
+
     emit fontChanged(mFont, mName);
     emit fontChangedInst(mFont, mName, mInstance);
 }
@@ -93,8 +100,7 @@ void TElementWidgetFont::onPushButtonClicked()
         mFont = f;
         mBlocked = true;
         setFontName();
-        emit fontChanged(mFont, mName);
-        emit fontChangedInst(mFont, mName, mInstance);
+        onEditingFinished();
         mBlocked = false;
     }
 }

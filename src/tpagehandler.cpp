@@ -1692,8 +1692,12 @@ void TPageHandler::parseObjects(PAGE_t *page, const QJsonArray& obj)
             s.jt = static_cast<ObjHandler::ORIENTATION>(jsr.value("jt").toInt(ObjHandler::ORIENTATION::ORI_CENTER_MIDDLE));
             s.tx = jsr.value("tx").toInt(0);
             s.ty = jsr.value("ty").toInt(0);
-            s.ff = jsr.value("ff").toString(TConfMain::Current().getFontBase().family());
-            s.fs = jsr.value("fs").toInt(TConfMain::Current().getFontBaseSize());
+            s.ff = jsr.value("ff").toString("Sans Serif");
+            s.fs = jsr.value("fs").toInt(10);
+
+            if (s.fs <= 0)
+                s.fs = 10;
+
             s.ww = jsr.value("ww").toInt(0);
             s.et = jsr.value("et").toInt(0);
             s.oo = jsr.value("oo").toInt(255);

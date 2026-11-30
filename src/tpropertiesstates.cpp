@@ -1851,6 +1851,7 @@ void TPropertiesStates::onFontChanged(const QFont& font, const QString& name, in
     DECL_TRACER("TPropertiesStates::onFontChanged(const QFont& font, const QString& name, int instance)");
 
     mActInstance = instance;
+    TFonts::addFont(font, TFonts::getFontFile(font));
     setValue(name, TFonts::getFontName(font));
 }
 

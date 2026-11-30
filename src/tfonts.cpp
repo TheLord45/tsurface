@@ -331,12 +331,14 @@ void TFonts::addFont(const QFont& font, const QString& file)
 {
     DECL_TRACER("TFonts::addFont(const QFont& font, const QString& file)");
 
-    // Look in the table if the string is not already in the list.
+    if (file.isEmpty())
+        return;
+    // Look into the table whether the string is not already in the list.
     QList<PRIVFONTS_t>::Iterator iter;
 
     for (iter = mLocalFonts.begin(); iter != mLocalFonts.end(); ++iter)
     {
-        if (iter->file == file)
+        if (iter->file == file && isEqual(*iter, font))
             return;
     }
 
@@ -351,6 +353,7 @@ void TFonts::addFont(const QFont& font, const QString& file)
         pf.underline = font.underline();
         pf.ID = -1;
         pf.family = font.families();
+        MSG_DEBUG("Added font " << font.family().toStdString() << " in file " << file.toStdString());
         mLocalFonts.append(pf);
     }
 }
@@ -816,4 +819,16 @@ void TFonts::updateFontCache()
     }
 
     mFontReload = false;
+}
+
+bool TFonts::isEqual(const PRIVFONTS_t& pf, const QFont& font)
+{
+    DECL_TRACER("TFonts::isEqual(const PRIVFONTS_t& pf, const QFont& font)");
+
+    if (pf.bold == font.bold() && pf.italic == font.italic() &&
+        pf.strike == font.strikeOut() && pf.underline == font.underline() &&
+        pf.family == font.families())
+        return true;
+
+    return false;
 }

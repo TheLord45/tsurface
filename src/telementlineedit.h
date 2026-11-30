@@ -42,6 +42,7 @@ class TElementLineEdit : public QWidget
 
     protected:
         void onTextChanged(const QString& text);
+        void onEditingFinished();
 
     private:
         QString mName;

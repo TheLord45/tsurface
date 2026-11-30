@@ -49,6 +49,7 @@ TElementWidgetText::TElementWidgetText(const QString& text, const QString& name,
     layout->addWidget(mButton);
 
     connect(mLine, &QLineEdit::textChanged, this, &TElementWidgetText::onLineEditTextChanged);
+    connect(mLine, &QLineEdit::editingFinished, this, &TElementWidgetText::onEditingFinished);
     connect(mButton, &QPushButton::clicked, this, &TElementWidgetText::onPushButtonClicked);
 }
 
@@ -87,8 +88,14 @@ void TElementWidgetText::onLineEditTextChanged(const QString& text)
         return;
 
     mText = text;
-    emit textChanged(text, mName);
-    emit textChangedInst(text, mName, mInstance);
+}
+
+void TElementWidgetText::onEditingFinished()
+{
+    DECL_TRACER("TElementWidgetText::onEditingFinished()");
+
+    emit textChanged(mText, mName);
+    emit textChangedInst(mText, mName, mInstance);
 }
 
 void TElementWidgetText::onPushButtonClicked()
@@ -120,4 +127,6 @@ void TElementWidgetText::onPushButtonClicked()
         mText = dialog.getText();
         mLine->setText(mText);
     }
+
+    onEditingFinished();
 }

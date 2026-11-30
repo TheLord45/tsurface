@@ -105,6 +105,7 @@ class TFonts
         static void parseFont(const QDomElement &font);
         static void setFontAttributes(QFont *font, const QString& name);
         static void updateFontCache();
+        static bool isEqual(const PRIVFONTS_t& pf, const QFont& font);
 
     private:
         TFonts() {};    // Must never be called

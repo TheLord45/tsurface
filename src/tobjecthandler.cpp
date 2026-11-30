@@ -1064,6 +1064,9 @@ void TObjectHandler::setFontFile(const QString& ff, int instance)
 {
     DECL_TRACER("TObjectHandler::setFontFile(const QString& ff, int instance)");
 
+    if (ff.isEmpty())
+        return;
+
     if (instance < 0 || instance >= mObject.sr.size())
     {
         for (int i = 0; i < mObject.sr.size(); ++i)
