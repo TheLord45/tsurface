@@ -436,6 +436,7 @@ void TFonts::addFontFamily(const QString& family)
     pv.file = basename(pv.intFile);
     pv.family.append(family);
     mLocalFonts.append(pv);
+    MSG_DEBUG("Added font " << pv.file.toStdString() << ", family " << family.toStdString());
 }
 
 /**
@@ -546,10 +547,13 @@ bool TFonts::writeFontFile(const QString& path, const QString& qfile)
 
     QString fontFile = path + "/" + qfile;
     QString fontTargets = path + "/fonts";
+    MSG_DEBUG("Writing font file " << fontFile.toStdString());
+    MSG_DEBUG("Writing fonts to " << fontTargets.toStdString());
 
     QJsonObject root;
     QJsonArray fontList;
     QList<PRIVFONTS_t>::Iterator iter;
+    MSG_DEBUG("Having " << mLocalFonts.size() << " entries ...");
 
     for (iter = mLocalFonts.begin(); iter != mLocalFonts.end(); ++iter)
     {
@@ -579,13 +583,19 @@ bool TFonts::writeFontFile(const QString& path, const QString& qfile)
     doc.setObject(root);
     QFile file(fontFile);
 
-    if(!file.open(QIODevice::WriteOnly))
+    if(!file.open(QIODevice::WriteOnly | QIODevice::Truncate))
     {
         MSG_ERROR("Error opening file \"" << fontFile.toStdString() << "\" for writing!");
         return false;
     }
 
-    file.write(doc.toJson(QJsonDocument::Indented));
+    if (file.write(doc.toJson(QJsonDocument::Indented)) < 0)
+    {
+        MSG_ERROR("Error writing file " << qfile.toStdString() << ": " << file.errorString().toStdString());
+        file.close();
+        return false;
+    }
+
     file.close();
     return true;
 }

@@ -170,6 +170,7 @@ TSurface::~TSurface()
         delete mCloseEater;
 
     TFonts::releaseFontConfig();
+    TFonts::reset();
 }
 
 void TSurface::initToolbar()

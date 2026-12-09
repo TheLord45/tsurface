@@ -161,6 +161,7 @@ qt_add_executable(tsurface
     tcustomactiondialog.cpp
     tcustomactiondialog.h
     tcustomactiondialog.ui
+    TPaletteDialog.ui
     telementbitmapselector.cpp
     telementbitmapselector.h
     telementwidgettext.cpp

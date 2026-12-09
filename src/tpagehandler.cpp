@@ -774,7 +774,7 @@ bool TPageHandler::saveAllPages()
 {
     DECL_TRACER("TPageHandler::saveAllPages()");
 
-    TFonts::reset();
+    //TFonts::reset();
     QList<Page::PAGE_t>::Iterator pageIter;
 
     for (pageIter = mPages.begin(); pageIter != mPages.end(); ++pageIter)
@@ -1933,7 +1933,11 @@ void TPageHandler::parseSR(ObjHandler::TOBJECT_t *object, const QDomElement &sr)
     parseGradientColors(&lsr.gradientColors, gradColors);
 
     if (!sr.firstChildElement("ff").isNull())
-        lsr.ff = TFonts::getFontNameFromFile(sr.firstChildElement("ff").text());
+    {
+        lsr.ff = sr.firstChildElement("ff").text();
+        TFonts::addFontFamily(lsr.ff);
+//        lsr.ff = TFonts::getFontNameFromFile(sr.firstChildElement("ff").text());
+    }
     else
         lsr.ff = TFonts::getFontName(TConfMain::Current().getFontBase().family());
 
@@ -2688,7 +2692,8 @@ int TPageHandler::parsePage(const QDomElement &page)
             pg.srPage.dynamic = s.dynamic;
             pg.srPage.ec = s.ec;
             pg.srPage.et = s.et;
-            pg.srPage.ff = TFonts::getFontNameFromFile(s.ff);
+//            pg.srPage.ff = TFonts::getFontNameFromFile(s.ff);
+            pg.srPage.ff = s.ff;
             pg.srPage.fi = s.fi;
             pg.srPage.fs = s.fs;
             pg.srPage.ft = s.ft;
