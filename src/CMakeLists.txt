@@ -161,7 +161,9 @@ qt_add_executable(tsurface
     tcustomactiondialog.cpp
     tcustomactiondialog.h
     tcustomactiondialog.ui
-    TPaletteDialog.ui
+    tpalettedialog.cpp
+    tpalettedialog.h
+    tpalettedialog.ui
     telementbitmapselector.cpp
     telementbitmapselector.h
     telementwidgettext.cpp
@@ -220,6 +222,8 @@ qt_add_executable(tsurface
     tcombobutton.h
     tlineeditelide.cpp
     tlineeditelide.h
+    tcolorpicker.cpp
+    tcolorpicker.h
     tqmap.cpp
     tqmap.h
     tfsfreader.cpp
@@ -235,6 +239,7 @@ qt_add_executable(tsurface
     sliders.qrc
     fonts.qrc
     sounds.qrc
+    tpalette.h tpalette.cpp
 )
 
 # Use the Widgets module from Qt 6.

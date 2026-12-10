@@ -252,7 +252,7 @@ class TSurface : public QMainWindow
         void on_actionAbout_TSurface_triggered();
 
     private:
-        void initMenu();
+        void initMenu(bool enable=false);
         void initMenuHaveProject();
         QString createTemporaryPath(const QString& name);
         bool createNewFileStructure();

@@ -278,6 +278,7 @@ class TConfMain
         QString getPathTemporary() { return mPathTemporary; }
         QString getMapsFile() { if (mConfMain) return mConfMain->fileList.mapFile; else return QString(); }
         QString getIconFile() { if (mConfMain) return mConfMain->fileList.iconFile; else return QString(); }
+        QString getColorFile() { if (mConfMain) return mConfMain->fileList.colorFile; else return QString(); }
         QStringList getPaletteFiles();
         ConfigMain::RESOURCE_t getDynamicResource(const QString& name);
         QList<ConfigMain::RESOURCE_t> getAllDynamicResources() { if (mConfMain) return mConfMain->resourceList; else return QList<ConfigMain::RESOURCE_t>(); }

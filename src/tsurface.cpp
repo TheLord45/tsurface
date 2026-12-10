@@ -41,6 +41,8 @@
 #include "tresourcedialog.h"
 #include "tpreferencesdialog.h"
 #include "tsubpagesetdialog.h"
+#include "tpalettedialog.h"
+#include "tpalette.h"
 #include "tdrawimage.h"
 #include "tdrawtext.h"
 #include "tgraphics.h"
@@ -704,6 +706,7 @@ void TSurface::on_actionOpen_triggered()
 
     if (doCommon)
     {
+        TPalette::current()->readPalettes();
         TWorkSpaceHandler::Current().createTree(TConfMain::Current().getJobName(), TConfMain::Current().getPanelType());   // Create the basic tree
         connect(&TWorkSpaceHandler::Current(), &TPageTree::clicked, this, &TSurface::onClickedPageTree);    // Connect to get informed about clicks
 
@@ -732,7 +735,7 @@ void TSurface::on_actionOpen_triggered()
 
         mHaveProject = true;                                                // Set mark to indicate that we've a project
         mIsSaved = true;                                                    // Set mark that there exists already a file.
-        initMenu();                                                         // Initialize the menu points
+        initMenu(true);                                                     // Initialize the menu points
     }
 }
 
@@ -863,7 +866,8 @@ void TSurface::on_actionNew_triggered()
     QString ffile = TFonts::getFontFile(font);
     TFonts::addFontFile(basename(ffile));
     // Enable Menus
-    initMenu();
+    initMenu(true);
+    TPalette::current()->readPalettes();    // Initialize the color palette
     // Draw the window with all known data
     Page::PAGE_t *pg = TPageHandler::Current().getPage(id);
 
@@ -1256,9 +1260,13 @@ void TSurface::on_actionRefresh_Dynamic_Images_triggered()
 {
 
 }
+
 void TSurface::on_actionEdit_Palettes_triggered()
 {
+    DECL_TRACER("TSurface::on_actionEdit_Palettes_triggered()");
 
+    TPaletteDialog palDialog(this);
+    palDialog.exec();
 }
 
 void TSurface::on_actionExport_Page_Images_triggered()
@@ -2477,9 +2485,9 @@ bool TSurface::closeRequest()
     return true;
 }
 
-void TSurface::initMenu()
+void TSurface::initMenu(bool enable)
 {
-    DECL_TRACER("TSurface::initMenu()");
+    DECL_TRACER("TSurface::initMenu(bool enable)");
 
     // Menu: File
     m_ui->actionClose->setDisabled(true);
@@ -2515,7 +2523,7 @@ void TSurface::initMenu()
     m_ui->actionEdit_Drop_Target_Groups->setDisabled(true);
     m_ui->actionResource_Manager->setDisabled(true);
     m_ui->actionRefresh_Dynamic_Images->setDisabled(true);
-    m_ui->actionEdit_Palettes->setDisabled(true);
+    m_ui->actionEdit_Palettes->setEnabled(enable);
     m_ui->actionExport_Page_Images->setDisabled(true);
     m_ui->actionVerify_Function_Maps->setDisabled(true);
     m_ui->actionVerify_Event_Actions->setDisabled(true);
