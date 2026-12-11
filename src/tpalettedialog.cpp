@@ -25,6 +25,8 @@
 #include <QJsonArray>
 #include <QJsonDocument>
 #include <QJsonObject>
+#include <qmessagebox.h>
+#include <qnamespace.h>
 
 #include "tpalettedialog.h"
 #include "tcolorpicker.h"
@@ -41,32 +43,7 @@ TPaletteDialog::TPaletteDialog(QWidget *parent) :
     ui->setupUi(this);
 
     mPicker = ui->tcolorPicker;
-    QStringList palettes = TPalette::current()->getPaletteNames();
-
-    for (QString pal : palettes)
-    {
-        PALETTE palette = TPalette::current()->getPalette(pal);
-
-        if (palette.name.isEmpty())
-            continue;
-
-        Palette entry;
-        entry.name = palette.name;
-
-        for (PAL_ENTRY palEntry : palette.colors)
-        {
-            ColorEntry ce;
-            ce.name = palEntry.name;
-            ce.index = palEntry.index;
-            ce.alpha = palEntry.color.alpha();
-            ce.hue = palEntry.color.hue();
-            ce.saturation = palEntry.color.saturation();
-            ce.value = palEntry.color.value();
-            entry.colors.append(ce);
-        }
-
-        mPalettes.append(entry);
-    }
+    init();
 
     mPicker->onColorPicked = [this](int hue, int saturation)
     {
@@ -92,6 +69,40 @@ TPaletteDialog::~TPaletteDialog()
     DECL_TRACER("TPaletteDialog::~TPaletteDialog()");
 
     delete ui;
+}
+
+void TPaletteDialog::init()
+{
+    DECL_TRACER("TPaletteDialog::init()");
+
+    mPalettes.clear();
+    mCurrentPalette = mCurrentColor = 0;
+    const QStringList palettes = TPalette::current()->getPaletteNames();
+
+    for (const QString &pal : palettes)
+    {
+        const PALETTE palette = TPalette::current()->getPalette(pal);
+
+        if (palette.name.isEmpty())
+            continue;
+
+        Palette entry;
+        entry.name = palette.name;
+
+        for (const PAL_ENTRY &palEntry : palette.colors)
+        {
+            ColorEntry ce;
+            ce.name = palEntry.name;
+            ce.index = palEntry.index;
+            ce.alpha = palEntry.color.alpha();
+            ce.hue = palEntry.color.hue();
+            ce.saturation = palEntry.color.saturation();
+            ce.value = palEntry.color.value();
+            entry.colors.append(ce);
+        }
+
+        mPalettes.append(entry);
+    }
 }
 
 void TPaletteDialog::updateFromRgb()
@@ -131,6 +142,48 @@ bool TPaletteDialog::paletteExist(const QString& name) const
     return false;
 }
 
+bool TPaletteDialog::colorExist(const QString& name) const
+{
+    DECL_TRACER("TPaletteDialog::colorExist(const QString& name)");
+
+    for (const ColorEntry &ce : mPalettes[mCurrentPalette].colors)
+    {
+        if (ce.name.compare(name, Qt::CaseInsensitive) == 0)
+            return true;
+    }
+
+    return false;
+}
+
+int TPaletteDialog::nextIndex()
+{
+    DECL_TRACER("TPaletteDialog::nextIndex()");
+
+    if (mPalettes.empty())
+        return 0;
+
+    const QVector<ColorEntry> &ces = currentPalette().colors;
+
+    for (int i = 0; i < 256; ++i)       // Loop through all valid indexes
+    {
+        bool found = false;
+
+        for (int j = 0; j < ces.size(); ++j)    // Loop through the already existing colors
+        {
+            if (ces[j].index == i)      // If the index "i" exists, break ...
+            {
+                found = true;
+                break;
+            }
+        }
+
+        if (!found)     // If there was no index found, return the actual index number.
+            return i;
+    }
+
+    return -1;
+}
+
 QString TPaletteDialog::uniquePaletteName(const QString &requested) const
 {
     DECL_TRACER("TPaletteDialog::uniquePaletteName(const QString &requested)");
@@ -148,9 +201,33 @@ QString TPaletteDialog::uniquePaletteName(const QString &requested) const
 
     do
     {
-        candidate = QString("%1 (%2)").arg(base).arg(suffix++);
+        candidate = QString("%1 %2").arg(base).arg(suffix++);
     }
     while (paletteExist(candidate));
+
+    return candidate;
+}
+
+QString TPaletteDialog::uniqueColorName(const QString& requested) const
+{
+    DECL_TRACER("TPaletteDialog::uniqueColorName(const QString& requested)");
+
+    QString base = requested.trimmed();
+
+    if (base.isEmpty())
+        base = "New Color";
+
+    if (mPalettes.empty() || mPalettes[mCurrentPalette].colors.empty() || !colorExist(base))
+        return base;
+
+    int suffix = 2;
+    QString candidate;
+
+    do
+    {
+        candidate = QString("%1 %2").arg(base).arg(suffix++);
+    }
+    while(colorExist(candidate));
 
     return candidate;
 }
@@ -165,6 +242,7 @@ QByteArray TPaletteDialog::paletteToJson(const Palette &palette) const
     {
         QJsonObject color;
         color["name"] = entry.name;
+        color["index"] = entry.index;
         color["hue"] = entry.hue;
         color["saturation"] = entry.saturation;
         color["value"] = entry.value;
@@ -173,7 +251,7 @@ QByteArray TPaletteDialog::paletteToJson(const Palette &palette) const
     }
 
     QJsonObject root;
-    root["format"] = "qt-palette-editor";
+    root["format"] = "TSurface-palette-editor";
     root["version"] = 1;
     root["name"] = palette.name;
     root["colors"] = colors;
@@ -199,13 +277,13 @@ bool TPaletteDialog::paletteFromJson(const QByteArray &data, Palette &result, QS
     const QJsonObject root = document.object();
     int version = 0;
 
-    if (root.value("format").toString() != "qt-palette-editor" ||
+    if (root.value("format").toString() != "TSurface-palette-editor" ||
         !readInteger(root, "version", 1, 1, version) ||
         !root.value("name").isString() ||
         root.value("name").toString().trimmed().isEmpty() ||
         !root.value("colors").isArray())
     {
-        error = "The palette header is invalid or unsupported.";
+        error = tr("The palette header is invalid or unsupported.");
         return false;
     }
 
@@ -233,11 +311,10 @@ bool TPaletteDialog::paletteFromJson(const QByteArray &data, Palette &result, QS
 
         if (!object.value("name").isString() ||
             !readInteger(object, "hue", 0, 359, entry.hue) ||
-            !readInteger(
-                object, "saturation", 0, 255, entry.saturation
-            ) ||
+            !readInteger(object, "saturation", 0, 255, entry.saturation) ||
             !readInteger(object, "value", 0, 255, entry.value) ||
-            !readInteger(object, "alpha", 0, 255, entry.alpha))
+            !readInteger(object, "alpha", 0, 255, entry.alpha) ||
+            !readInteger(object, "index", 0, 255, entry.index))
         {
             error = tr("A color entry contains invalid fields.");
             return false;
@@ -333,9 +410,9 @@ QIcon TPaletteDialog::colorIcon(const QColor &color) const
     return QIcon(pixmap);
 }
 
-QString TPaletteDialog::colorLabel(int index) const
+QString TPaletteDialog::colorLabel(const int index, const int number) const
 {
-    DECL_TRACER("TPaletteDialog::colorLabel(int index)");
+    DECL_TRACER("TPaletteDialog::colorLabel(const int index, const int number)");
 
     const ColorEntry &entry = mPalettes[mCurrentPalette].colors[index];
 
@@ -343,11 +420,16 @@ QString TPaletteDialog::colorLabel(int index) const
         ? "(unnamed)"
         : entry.name;
 
-    return QString("%1: %2").arg(index).arg(name);
+    int idx = (number >= 0 ? number : index);
+    QString newName = QString("%1: %2").arg(idx, 3, 10, '0').arg(name);
+    MSG_DEBUG("New label(" << index << ") name: " << newName.toStdString());
+    return newName;
 }
 
 void TPaletteDialog::refreshColorList()
 {
+    DECL_TRACER("TPaletteDialog::refreshColorList()");
+
     const QSignalBlocker blocker(ui->listWidgetColors);
 
     ui->listWidgetColors->clear();
@@ -355,13 +437,12 @@ void TPaletteDialog::refreshColorList()
     if (mPalettes.empty())
         return;
 
-    for (int i = 0; i < currentPalette().colors.size(); ++i)
-    {
-        auto *item = new QListWidgetItem(
-            colorIcon(currentPalette().colors[i].color()),
-            colorLabel(i)
-        );
+    const QVector<ColorEntry> &ces = currentPalette().colors;
 
+    for (int i = 0; i < ces.size(); ++i)
+    {
+        QListWidgetItem *item = new QListWidgetItem(colorIcon(ces[i].color()), colorLabel(i, ces[i].index));
+        item->setData(Qt::UserRole, ces[i].index);
         ui->listWidgetColors->addItem(item);
     }
 
@@ -378,10 +459,10 @@ void TPaletteDialog::refreshCurrentListItem()
     if (!item)
         return;
 
-    ColorEntry ce = ColorEntry();
-    item->setData(Qt::DisplayRole, ce.index);
-    item->setText(colorLabel(mCurrentColor));
-    item->setIcon(colorIcon(currentColor().color()));
+    const ColorEntry &ce = currentColor();
+    item->setData(Qt::UserRole, ce.index);
+    item->setText(colorLabel(mCurrentColor, ce.index));
+    item->setIcon(colorIcon(ce.color()));
 }
 
 void TPaletteDialog::refreshEditor()
@@ -421,7 +502,6 @@ void TPaletteDialog::refreshEditor()
     ui->lineEditHex->setText(color.name(QColor::HexArgb).toUpper());
 
     ColorEntry ce = currentColor();
-    ui->spinBoxIndex->setMaximum(currentPalette().colors.size() - 1);
     ui->spinBoxIndex->setValue(ce.index);
     ui->lineEditName->setText(entry.name);
 
@@ -470,7 +550,7 @@ void TPaletteDialog::on_pushButtonNew_clicked()
         tr("New palette"),
         tr("Palette name:"),
         QLineEdit::Normal,
-        tr("New palette"),
+        tr("Palette"),
         &accepted
     );
 
@@ -479,7 +559,7 @@ void TPaletteDialog::on_pushButtonNew_clicked()
 
     Palette palette;
     palette.name = uniquePaletteName(name);
-    palette.colors.append({"Color 1", 0, 255, 255, 255});
+    palette.colors.append({"Color 1", 0, 0, 255, 255, 255});
 
     addPalette(palette);
 }
@@ -633,14 +713,21 @@ void TPaletteDialog::on_pushButtonExport_clicked()
     }
 }
 
-void TPaletteDialog::on_spinBoxIndex_valueChanged(int newIndex)
+void TPaletteDialog::on_spinBoxIndex_editingFinished()
 {
-    DECL_TRACER("TPaletteDialog::on_spinBoxIndex_valueChanged(int newIndex)");
+    DECL_TRACER("TPaletteDialog::on_spinBoxIndex_editingFinished()");
+
+    int newIndex = ui->spinBoxIndex->value();
 
     if (newIndex == mCurrentColor)
         return;
 
-    currentPalette().colors.move(mCurrentColor, newIndex);
+    QVector<ColorEntry> &ces = currentPalette().colors;
+    ces.move(mCurrentColor, newIndex);
+    // Reindex the colors
+    for (int idx = 0; idx < ces.size(); ++idx)
+        ces[idx].index = idx;
+
     mCurrentColor = newIndex;
     refreshColorList();
     refreshEditor();
@@ -665,7 +752,8 @@ void TPaletteDialog::on_pushButtonAddEntry_clicked()
     }
 
     ColorEntry copy = currentColor();
-    copy.name = "New color";
+    copy.name = uniqueColorName("New color");
+    copy.index = nextIndex();
     currentPalette().colors.append(copy);
     mCurrentColor = currentPalette().colors.size() - 1;
 
@@ -738,6 +826,7 @@ void TPaletteDialog::on_spinBoxRed_valueChanged(int arg1)
 {
     DECL_TRACER("TPaletteDialog::on_spinBoxRed_valueChanged(int arg1)");
 
+    Q_UNUSED(arg1);
     updateFromRgb();
 }
 
@@ -746,6 +835,7 @@ void TPaletteDialog::on_spinBoxGreen_valueChanged(int arg1)
 {
     DECL_TRACER("TPaletteDialog::on_spinBoxGreen_valueChanged(int arg1)");
 
+    Q_UNUSED(arg1);
     updateFromRgb();
 }
 
@@ -754,6 +844,7 @@ void TPaletteDialog::on_spinBoxBlue_valueChanged(int arg1)
 {
     DECL_TRACER("TPaletteDialog::on_spinBoxBlue_valueChanged(int arg1)");
 
+    Q_UNUSED(arg1);
     updateFromRgb();
 }
 
@@ -816,14 +907,43 @@ void TPaletteDialog::on_lineEditHex_editingFinished()
 void TPaletteDialog::on_pushButtonCommit_clicked()
 {
     DECL_TRACER("TPaletteDialog::on_pushButtonCommit_clicked()");
-}
 
+    QList<PALETTE> palettes;
+
+    for (int i = 0; i < mPalettes.size(); ++i)
+    {
+        PALETTE palette;
+
+        palette.name = mPalettes[i].name;
+
+        for (int j = 0; j < mPalettes[i].colors.size(); ++j)
+        {
+            PAL_ENTRY entry;
+
+            entry.name = mPalettes[i].colors[j].name;
+            entry.index = mPalettes[i].colors[j].index;
+            entry.color = mPalettes[i].colors[j].color();
+            palette.colors.append(entry);
+        }
+
+        palettes.append(palette);
+    }
+
+    TPalette::current()->setPalettes(palettes);
+    mHasChanged = true;
+}
 
 void TPaletteDialog::on_pushButtonReset_clicked()
 {
     DECL_TRACER("TPaletteDialog::on_pushButtonReset_clicked()");
-}
 
+    init();
+
+    refreshPaletteList();
+    refreshColorList();
+    refreshEditor();
+    refreshPasteButton();
+}
 
 void TPaletteDialog::on_listWidgetColors_currentRowChanged(int currentRow)
 {
@@ -836,7 +956,6 @@ void TPaletteDialog::on_listWidgetColors_currentRowChanged(int currentRow)
     refreshEditor();
 }
 
-
 void TPaletteDialog::on_horizontalSliderOpacity_valueChanged(int value)
 {
     DECL_TRACER("TPaletteDialog::on_horizontalSliderOpacity_valueChanged(int value)");
@@ -846,7 +965,6 @@ void TPaletteDialog::on_horizontalSliderOpacity_valueChanged(int value)
     refreshCurrentListItem();
     refreshEditor();
 }
-
 
 void TPaletteDialog::on_verticalSliderBrightness_valueChanged(int value)
 {

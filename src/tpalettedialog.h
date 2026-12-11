@@ -57,6 +57,8 @@ class TPaletteDialog : public QDialog
         explicit TPaletteDialog(QWidget *parent = nullptr);
         ~TPaletteDialog();
 
+        bool hasChanged() { return mHasChanged; }
+
     protected:
         QByteArray paletteToJson(const Palette &palette) const;
         bool readInteger(const QJsonObject &object, const QString &key, int minimum, int maximum, int &result) const;
@@ -71,7 +73,7 @@ class TPaletteDialog : public QDialog
         void on_pushButtonSetActive_clicked();
         void on_pushButtonImport_clicked();
         void on_pushButtonExport_clicked();
-        void on_spinBoxIndex_valueChanged(int arg1);
+        void on_spinBoxIndex_editingFinished();
         void on_lineEditName_textEdited(const QString &arg1);
         void on_pushButtonAddEntry_clicked();
         void on_pushButtonCopyEntry_clicked();
@@ -94,16 +96,20 @@ class TPaletteDialog : public QDialog
     private:
         Ui::TPaletteDialog *ui;
 
+        void init();
         Palette &currentPalette() { return mPalettes[mCurrentPalette]; }
         ColorEntry &currentColor() { return currentPalette().colors[mCurrentColor]; }
         QString uniquePaletteName(const QString &requested) const;
+        QString uniqueColorName(const QString &requested) const;
         void updateFromRgb();
         bool paletteExist(const QString& name) const;
+        bool colorExist(const QString& name) const;
+        int nextIndex();
 
         void addPalette(Palette palette);
         void refreshPaletteList();
         QIcon colorIcon(const QColor &color) const;
-        QString colorLabel(int index) const;
+        QString colorLabel(const int index, const int number=-1) const;
         void refreshColorList();
         void refreshCurrentListItem();
         void refreshEditor();
@@ -113,6 +119,7 @@ class TPaletteDialog : public QDialog
         int mCurrentPalette{0};
         int mCurrentColor{0};
         int mActivePalette{0};
+        bool mHasChanged{false};
 
         TColorPicker *mPicker{nullptr};
 };

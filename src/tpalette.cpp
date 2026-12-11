@@ -262,23 +262,24 @@ void TPalette::makeDefaultPalette()
         { 71, "VeryDarkPink",    0xff5f0030 },
         { 72, "White",           0xffffffff },
         { 73, "Grey1",           0xffeeeeee },
-        { 74, "Grey3",           0xffcccccc },
-        { 75, "Grey5",           0xffaaaaaa },
-        { 76, "Grey7",           0xff888888 },
-        { 77, "Grey9",           0xff666666 },
-        { 78, "Grey4",           0xffbbbbbb },
-        { 79, "Grey6",           0xff999999 },
+        { 74, "Grey2",           0xffdddddd },
+        { 75, "Grey3",           0xffcccccc },
+        { 76, "Grey4",           0xffbbbbbb },
+        { 77, "Grey5",           0xffaaaaaa },
+        { 78, "Grey6",           0xff999999 },
+        { 79, "Grey7",           0xff888888 },
         { 80, "Grey8",           0xff777777 },
-        { 81, "Grey10",          0xff555555 },
-        { 82, "Grey12",          0xff333333 },
-        { 83, "Grey13",          0xff222222 },
-        { 84, "Grey2",           0xffdddddd },
-        { 85, "Grey11",          0xff444444 },
+        { 81, "Grey9",           0xff666666 },
+        { 82, "Grey10",          0xff555555 },
+        { 83, "Grey11",          0xff444444 },
+        { 84, "Grey12",          0xff333333 },
+        { 85, "Grey13",          0xff222222 },
         { 86, "Grey14",          0xff111111 },
         { 87, "Black",           0xff000000 },
-        { 255, "Transparent",    0x00633563 }
+        { 255, "Transparent",    0x01ffffff }
     };
 
+    palArr.last().color = QColorConstants::Transparent;
     PALETTE pal;
     pal.name = "Palette 1";
     pal.colors = palArr;

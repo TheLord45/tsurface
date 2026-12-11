@@ -1267,6 +1267,9 @@ void TSurface::on_actionEdit_Palettes_triggered()
 
     TPaletteDialog palDialog(this);
     palDialog.exec();
+
+    if (palDialog.hasChanged())
+        mProjectChanged = true;
 }
 
 void TSurface::on_actionExport_Page_Images_triggered()
@@ -2775,6 +2778,7 @@ bool TSurface::saveAs()
     TPageHandler::Current().setPathTemporary(mPathTemporary);
     TPageHandler::Current().saveAllPages();
     TFonts::writeFontFile(mPathTemporary, "fonts_.json");
+    TPalette::current()->writePalettes();
     TSurfaceWriter prjSave(mPathTemporary, file);
 
     if (prjSave.haveError())
@@ -2800,6 +2804,7 @@ bool TSurface::saveNormal()
     TPageHandler::Current().setPathTemporary(mPathTemporary);
     TPageHandler::Current().saveAllPages();
     TFonts::writeFontFile(mPathTemporary, "fonts_.json");
+    TPalette::current()->writePalettes();
     TSurfaceWriter prjSave(mPathTemporary, file);
 
     if (prjSave.haveError())

@@ -13,6 +13,9 @@
   <property name="windowTitle">
    <string>Edit Palettes</string>
   </property>
+  <property name="locale">
+   <locale language="English" country="AmericanSamoa"/>
+  </property>
   <layout class="QGridLayout" name="gridLayout_2">
    <item row="1" column="0" colspan="3">
     <widget class="QGroupBox" name="groupBoxEntries">
@@ -22,8 +25,20 @@
      <layout class="QGridLayout" name="gridLayout_3">
       <item row="0" column="0" colspan="5">
        <widget class="QListWidget" name="listWidgetColors">
-        <property name="sortingEnabled">
+        <property name="locale">
+         <locale language="English" country="AmericanSamoa"/>
+        </property>
+        <property name="editTriggers">
+         <set>QAbstractItemView::EditTrigger::NoEditTriggers</set>
+        </property>
+        <property name="showDropIndicator" stdset="0">
          <bool>false</bool>
+        </property>
+        <property name="sortingEnabled">
+         <bool>true</bool>
+        </property>
+        <property name="supportedDragActions">
+         <set>Qt::DropAction::IgnoreAction</set>
         </property>
        </widget>
       </item>
@@ -156,8 +171,14 @@
       </item>
       <item row="5" column="5">
        <widget class="QLineEdit" name="lineEditHex">
+        <property name="toolTip">
+         <string>&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p&gt;Enter #RRGGBB to preserve transparency, &lt;/p&gt;&lt;p&gt;or #AARRGGBB to set alpha explicitly.&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</string>
+        </property>
+        <property name="statusTip">
+         <string>#RRGGBB or #AARRGGBB</string>
+        </property>
         <property name="maxLength">
-         <number>8</number>
+         <number>9</number>
         </property>
        </widget>
       </item>
@@ -177,6 +198,9 @@
       </item>
       <item row="3" column="5">
        <widget class="QSpinBox" name="spinBoxOpacity">
+        <property name="toolTip">
+         <string>&quot;0 = fully opaque; 255 = fully transparent.&quot;</string>
+        </property>
         <property name="maximum">
          <number>255</number>
         </property>
@@ -191,6 +215,9 @@
       </item>
       <item row="1" column="0" colspan="6">
        <widget class="QSlider" name="horizontalSliderOpacity">
+        <property name="toolTip">
+         <string>&quot;0 = fully opaque; 255 = fully transparent.&quot;</string>
+        </property>
         <property name="maximum">
          <number>255</number>
         </property>

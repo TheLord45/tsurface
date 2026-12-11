@@ -47,6 +47,7 @@ class TPalette
         bool writePalettes() const;
         QStringList getPaletteNames();
         PALETTE getPalette(const QString& name);
+        void setPalettes(const QList<PALETTE> &palettes) { mPalettes = palettes; }
 
     private:
         TPalette();     // Must never called directly!

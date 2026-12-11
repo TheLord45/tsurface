@@ -19,10 +19,13 @@
 #include <QPainter>
 
 #include "tcolorpicker.h"
+#include "terror.h"
 
 TColorPicker::TColorPicker(QWidget *parent)
     : QWidget(parent)
 {
+    DECL_TRACER("TColorPicker::TColorPicker(QWidget *parent)");
+
     setMinimumSize(320, 220);
     setSizePolicy(QSizePolicy::Expanding, QSizePolicy::Expanding);
     setToolTip("Click or drag to select hue and saturation.");
@@ -30,6 +33,8 @@ TColorPicker::TColorPicker(QWidget *parent)
 
 void TColorPicker::setColor(int hue, int saturation, int value)
 {
+    DECL_TRACER("TColorPicker::setColor(int hue, int saturation, int value)");
+
     mHue = hue;
     mSaturation = saturation;
 
@@ -96,15 +101,15 @@ void TColorPicker::rebuildImage()
     const int maxX = std::max(1, width() - 1);
     const int maxY = std::max(1, height() - 1);
 
-    for (int y = 0; y < height(); ++y) {
+    for (int y = 0; y < height(); ++y)
+    {
         QRgb *line = reinterpret_cast<QRgb *>(mImage.scanLine(y));
         const int saturation = 255 - qRound(y * 255.0 / maxY);
 
-        for (int x = 0; x < width(); ++x) {
+        for (int x = 0; x < width(); ++x)
+        {
             const int hue = qRound(x * 359.0 / maxX);
-            line[x] = QColor::fromHsv(
-                hue, saturation, mValue
-            ).rgb();
+            line[x] = QColor::fromHsv(hue, saturation, mValue).rgb();
         }
     }
 
@@ -113,14 +118,10 @@ void TColorPicker::rebuildImage()
 
 void TColorPicker::selectAt(const QPointF &position)
 {
-    const int x = std::clamp(
-        qRound(position.x()), 0, std::max(0, width() - 1)
-    );
+    DECL_TRACER("TColorPicker::selectAt(const QPointF &position)");
 
-    const int y = std::clamp(
-        qRound(position.y()), 0, std::max(0, height() - 1)
-    );
-
+    const int x = std::clamp(qRound(position.x()), 0, std::max(0, width() - 1));
+    const int y = std::clamp(qRound(position.y()), 0, std::max(0, height() - 1));
     const int maxX = std::max(1, width() - 1);
     const int maxY = std::max(1, height() - 1);
 
