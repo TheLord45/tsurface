@@ -6,7 +6,7 @@
    <rect>
     <x>0</x>
     <y>0</y>
-    <width>913</width>
+    <width>838</width>
     <height>434</height>
    </rect>
   </property>
@@ -17,7 +17,121 @@
    <locale language="English" country="AmericanSamoa"/>
   </property>
   <layout class="QGridLayout" name="gridLayout_2">
-   <item row="1" column="0" colspan="3">
+   <item row="0" column="6">
+    <widget class="QPushButton" name="pushButtonSetActive">
+     <property name="maximumSize">
+      <size>
+       <width>70</width>
+       <height>16777215</height>
+      </size>
+     </property>
+     <property name="text">
+      <string>Set Active</string>
+     </property>
+    </widget>
+   </item>
+   <item row="0" column="5">
+    <widget class="QPushButton" name="pushButtonRemove">
+     <property name="maximumSize">
+      <size>
+       <width>70</width>
+       <height>16777215</height>
+      </size>
+     </property>
+     <property name="text">
+      <string>Remove</string>
+     </property>
+    </widget>
+   </item>
+   <item row="0" column="0">
+    <widget class="QComboBox" name="comboBoxPalette"/>
+   </item>
+   <item row="0" column="8">
+    <widget class="QPushButton" name="pushButtonExport">
+     <property name="maximumSize">
+      <size>
+       <width>70</width>
+       <height>16777215</height>
+      </size>
+     </property>
+     <property name="text">
+      <string>Export</string>
+     </property>
+    </widget>
+   </item>
+   <item row="0" column="1">
+    <widget class="QPushButton" name="pushButtonNew">
+     <property name="maximumSize">
+      <size>
+       <width>70</width>
+       <height>16777215</height>
+      </size>
+     </property>
+     <property name="text">
+      <string>New</string>
+     </property>
+    </widget>
+   </item>
+   <item row="2" column="8">
+    <widget class="QPushButton" name="pushButtonClose">
+     <property name="text">
+      <string>Close</string>
+     </property>
+    </widget>
+   </item>
+   <item row="0" column="3">
+    <widget class="QPushButton" name="pushButtonPaste">
+     <property name="maximumSize">
+      <size>
+       <width>70</width>
+       <height>16777215</height>
+      </size>
+     </property>
+     <property name="text">
+      <string>Paste</string>
+     </property>
+    </widget>
+   </item>
+   <item row="0" column="2">
+    <widget class="QPushButton" name="pushButtonCopy">
+     <property name="maximumSize">
+      <size>
+       <width>70</width>
+       <height>16777215</height>
+      </size>
+     </property>
+     <property name="text">
+      <string>Copy</string>
+     </property>
+    </widget>
+   </item>
+   <item row="0" column="7">
+    <widget class="QPushButton" name="pushButtonImport">
+     <property name="maximumSize">
+      <size>
+       <width>70</width>
+       <height>16777215</height>
+      </size>
+     </property>
+     <property name="text">
+      <string>Import</string>
+     </property>
+    </widget>
+   </item>
+   <item row="0" column="4">
+    <widget class="QPushButton" name="pushButtonRename">
+     <property name="maximumSize">
+      <size>
+       <width>70</width>
+       <height>16777215</height>
+      </size>
+     </property>
+     <property name="text">
+      <string>Rename</string>
+     </property>
+    </widget>
+   </item>
+   <item row="1" column="0" colspan="4">
     <widget class="QGroupBox" name="groupBoxEntries">
      <property name="title">
       <string>Entries</string>
@@ -97,59 +211,21 @@
      </layout>
     </widget>
    </item>
-   <item row="0" column="5">
-    <widget class="QPushButton" name="pushButtonSetActive">
+   <item row="2" column="6">
+    <widget class="QPushButton" name="pushButtonReset">
      <property name="text">
-      <string>Set Active</string>
+      <string>Reset</string>
      </property>
     </widget>
    </item>
-   <item row="0" column="3">
-    <widget class="QPushButton" name="pushButtonPaste">
+   <item row="2" column="5">
+    <widget class="QPushButton" name="pushButtonCommit">
      <property name="text">
-      <string>Paste</string>
+      <string>Commit</string>
      </property>
     </widget>
    </item>
-   <item row="0" column="0">
-    <widget class="QComboBox" name="comboBoxPalette"/>
-   </item>
-   <item row="0" column="4">
-    <widget class="QPushButton" name="pushButtonRemove">
-     <property name="text">
-      <string>Remove</string>
-     </property>
-    </widget>
-   </item>
-   <item row="0" column="2">
-    <widget class="QPushButton" name="pushButtonCopy">
-     <property name="text">
-      <string>Copy</string>
-     </property>
-    </widget>
-   </item>
-   <item row="0" column="6">
-    <widget class="QPushButton" name="pushButtonImport">
-     <property name="text">
-      <string>Import</string>
-     </property>
-    </widget>
-   </item>
-   <item row="0" column="1">
-    <widget class="QPushButton" name="pushButtonNew">
-     <property name="text">
-      <string>New</string>
-     </property>
-    </widget>
-   </item>
-   <item row="0" column="7">
-    <widget class="QPushButton" name="pushButtonExport">
-     <property name="text">
-      <string>Export</string>
-     </property>
-    </widget>
-   </item>
-   <item row="1" column="3" colspan="5">
+   <item row="1" column="4" colspan="5">
     <widget class="QGroupBox" name="groupBoxColorValue">
      <property name="title">
       <string>Color Value</string>
@@ -305,27 +381,6 @@
      </layout>
     </widget>
    </item>
-   <item row="2" column="7">
-    <widget class="QPushButton" name="pushButtonClose">
-     <property name="text">
-      <string>Close</string>
-     </property>
-    </widget>
-   </item>
-   <item row="2" column="3">
-    <widget class="QPushButton" name="pushButtonCommit">
-     <property name="text">
-      <string>Commit</string>
-     </property>
-    </widget>
-   </item>
-   <item row="2" column="4">
-    <widget class="QPushButton" name="pushButtonReset">
-     <property name="text">
-      <string>Reset</string>
-     </property>
-    </widget>
-   </item>
   </layout>
  </widget>
  <customwidgets>
@@ -341,6 +396,7 @@
   <tabstop>pushButtonNew</tabstop>
   <tabstop>pushButtonCopy</tabstop>
   <tabstop>pushButtonPaste</tabstop>
+  <tabstop>pushButtonRename</tabstop>
   <tabstop>pushButtonRemove</tabstop>
   <tabstop>pushButtonSetActive</tabstop>
   <tabstop>pushButtonImport</tabstop>

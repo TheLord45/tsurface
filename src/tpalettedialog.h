@@ -69,6 +69,7 @@ class TPaletteDialog : public QDialog
         void on_pushButtonNew_clicked();
         void on_pushButtonCopy_clicked();
         void on_pushButtonPaste_clicked();
+        void on_pushButtonRename_clicked();
         void on_pushButtonRemove_clicked();
         void on_pushButtonSetActive_clicked();
         void on_pushButtonImport_clicked();
@@ -92,6 +93,7 @@ class TPaletteDialog : public QDialog
         void on_listWidgetColors_currentRowChanged(int currentRow);
         void on_horizontalSliderOpacity_valueChanged(int value);
         void on_verticalSliderBrightness_valueChanged(int value);
+
 
     private:
         Ui::TPaletteDialog *ui;

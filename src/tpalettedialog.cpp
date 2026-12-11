@@ -591,6 +591,31 @@ void TPaletteDialog::on_pushButtonPaste_clicked()
     addPalette(palette);
 }
 
+void TPaletteDialog::on_pushButtonRename_clicked()
+{
+    DECL_TRACER("TPaletteDialog::on_pushButtonRename_clicked()");
+
+    if (mCurrentPalette < 0 || mCurrentPalette > mPalettes.size())
+        return;
+
+    bool accepted = false;
+
+    const QString name = QInputDialog::getText(
+        this,
+        tr("Rename palette"),
+        tr("Palette name:"),
+        QLineEdit::Normal,
+        mPalettes[mCurrentPalette].name,
+        &accepted
+    );
+
+    if (!accepted || name.trimmed().isEmpty())
+        return;
+
+    mPalettes[mCurrentPalette].name = uniquePaletteName(name);
+    refreshPaletteList();
+}
+
 void TPaletteDialog::on_pushButtonRemove_clicked()
 {
     DECL_TRACER("TPaletteDialog::on_pushButtonRemove_clicked()");
