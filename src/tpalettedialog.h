@@ -24,7 +24,8 @@
 // when brightness is zero or saturation is zero.
 struct ColorEntry
 {
-    QString name;
+    QString name;         // Name of the color
+    int index{0};         // Index number
     int hue{0};           // 0..359
     int saturation{255};  // 0..255
     int value{255};       // 0..255

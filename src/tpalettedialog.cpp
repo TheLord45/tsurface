@@ -57,6 +57,7 @@ TPaletteDialog::TPaletteDialog(QWidget *parent) :
         {
             ColorEntry ce;
             ce.name = palEntry.name;
+            ce.index = palEntry.index;
             ce.alpha = palEntry.color.alpha();
             ce.hue = palEntry.color.hue();
             ce.saturation = palEntry.color.saturation();
@@ -336,8 +337,7 @@ QString TPaletteDialog::colorLabel(int index) const
 {
     DECL_TRACER("TPaletteDialog::colorLabel(int index)");
 
-    const ColorEntry &entry =
-        mPalettes[mCurrentPalette].colors[index];
+    const ColorEntry &entry = mPalettes[mCurrentPalette].colors[index];
 
     const QString name = entry.name.isEmpty()
         ? "(unnamed)"
@@ -378,6 +378,8 @@ void TPaletteDialog::refreshCurrentListItem()
     if (!item)
         return;
 
+    ColorEntry ce = ColorEntry();
+    item->setData(Qt::DisplayRole, ce.index);
     item->setText(colorLabel(mCurrentColor));
     item->setIcon(colorIcon(currentColor().color()));
 }
@@ -418,8 +420,9 @@ void TPaletteDialog::refreshEditor()
 
     ui->lineEditHex->setText(color.name(QColor::HexArgb).toUpper());
 
+    ColorEntry ce = currentColor();
     ui->spinBoxIndex->setMaximum(currentPalette().colors.size() - 1);
-    ui->spinBoxIndex->setValue(mCurrentColor);
+    ui->spinBoxIndex->setValue(ce.index);
     ui->lineEditName->setText(entry.name);
 
     mPicker->setColor(
