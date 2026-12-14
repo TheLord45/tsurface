@@ -172,6 +172,21 @@ void TConfig::setLogging()
     }
 }
 
+int TConfig::getTransparencySquare()
+{
+    DECL_TRACER("TConfig::getTransparencySquare()");
+
+    switch(mTransparencySize)
+    {
+        case 0: return 5;
+        case 1: return 10;
+        case 2: return 15;
+        case 3: return 20;
+    }
+
+    return 10;
+}
+
 void TConfig::saveConfig()
 {
     DECL_TRACER("TConfig::saveConfig()");
@@ -219,6 +234,14 @@ void TConfig::saveConfig()
     mSettings->setValue("UndoShowAffectedPages", mUndoShowAffectedPages);
     mSettings->setValue("UndoChangeSelection", mUndoChangeSelection);
     mSettings->setValue("RedoEnableSystem", mRedoEnableSystem);
+    mSettings->endGroup();
+
+    mSettings->beginGroup("Colors");
+    mSettings->setValue("Number", mColors.size());
+
+    for (int i = 0; i < mColors.size(); ++i)
+        mSettings->setValue(QString("ColorArray_%1").arg(i), mColors[i].name(QColor::HexArgb));
+
     mSettings->endGroup();
 
     mSettings->beginGroup("Debug");
@@ -284,6 +307,14 @@ bool TConfig::readConfig()
     mUndoShowAffectedPages = mSettings->value("UndoShowAffectedPages", false).toBool();
     mUndoChangeSelection = mSettings->value("UndoChangeSelection", false).toBool();
     mRedoEnableSystem = mSettings->value("RedoEnableSystem", false).toBool();
+    mSettings->endGroup();
+
+    mSettings->beginGroup("Colors");
+    int number = mSettings->value("Number", 0).toInt();
+
+    for (int i = 0; i < number; ++i)
+        mColors.append(mSettings->value(QString("ColorArray_%1").arg(i)).toString());
+
     mSettings->endGroup();
 
     mSettings->beginGroup("Debug");

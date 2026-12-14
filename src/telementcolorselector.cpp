@@ -18,9 +18,10 @@
 #include <QHBoxLayout>
 #include <QLabel>
 #include <QToolButton>
-#include <QColorDialog>
 
 #include "telementcolorselector.h"
+#include "tcolordialog.h"
+#include "tcolorpreview.h"
 #include "terror.h"
 
 TElementColorSelector::TElementColorSelector(QWidget *parent)
@@ -83,11 +84,11 @@ void TElementColorSelector::init()
     layout->setContentsMargins(0, 0, 0, 0);
     layout->setSpacing(2);
 
-    mLabel = new QLabel;
-    mLabel->setSizePolicy(QSizePolicy::Expanding, QSizePolicy::Preferred);
-    mLabel->setMinimumWidth(50);
-    mLabel->setStyleSheet(QString("background-color: %1").arg(mColor.name(QColor::HexArgb)));
-    layout->addWidget(mLabel);
+    mColorPreview = new TColorPreview;
+    mColorPreview->setSizePolicy(QSizePolicy::Expanding, QSizePolicy::Preferred);
+    mColorPreview->setMinimumHeight(0);
+    mColorPreview->setColor(mColor);
+    layout->addWidget(mColorPreview);
 
     QToolButton *button = new QToolButton;
     button->setText("...");
@@ -101,25 +102,24 @@ void TElementColorSelector::setColor(const QColor& color)
     DECL_TRACER("TElementColorSelector::setColor(const QColor& color)");
 
     mColor = color;
-    mLabel->setStyleSheet(QString("background-color: %1").arg(mColor.name(QColor::HexArgb)));
+    mColorPreview->setColor(mColor);
 }
 
 void TElementColorSelector::onButtonClicked()
 {
     DECL_TRACER("TElementColorSelector::onButtonClicked()");
 
-    QColorDialog cdialog(mColor, this);
-    cdialog.setOption(QColorDialog::ShowAlphaChannel);
+    TColorDialog cdialog(mColor, this);
 
     if (cdialog.exec() == QDialog::Rejected)
         return;
 
-    QColor col = cdialog.selectedColor();
+    QColor col = cdialog.color();
 
     if (col != mColor)
     {
         mColor = col;
-        mLabel->setStyleSheet(QString("background-color: %1").arg(mColor.name(QColor::HexArgb)));
+        mColorPreview->setColor(mColor);
         emit colorChanged(col, mName);
         emit colorChangedInst(col, mName, mInstance);
     }

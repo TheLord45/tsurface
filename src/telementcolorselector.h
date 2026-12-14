@@ -21,6 +21,7 @@
 #include <QWidget>
 
 class QLabel;
+class TColorPreview;
 
 class TElementColorSelector : public QWidget
 {
@@ -51,7 +52,8 @@ class TElementColorSelector : public QWidget
         QString mName;
         QColor mColor;
         QWidget *mParent{nullptr};
-        QLabel *mLabel{nullptr};
+//        QLabel *mLabel{nullptr};
+        TColorPreview *mColorPreview{nullptr};
         bool mNoLayout{false};
         int mInstance{-1};
 };

@@ -114,7 +114,7 @@ class TPaletteDialog : public QDialog
         QString colorLabel(const int index, const int number=-1) const;
         void refreshColorList();
         void refreshCurrentListItem();
-        void refreshEditor();
+        void refreshEditor(bool noColors=false);
         void refreshPasteButton();
 
         QVector<Palette> mPalettes;

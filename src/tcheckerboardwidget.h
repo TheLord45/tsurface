@@ -27,6 +27,9 @@ class TCheckerBoardWidget : public QLabel
     public:
         TCheckerBoardWidget(QWidget *parent=nullptr);
 
+        void setForeground(const QColor &color);
+        void setProperties(const QColor &dark, const QColor &light, const QColor &color, int square=10);
+
     public slots:
         void setSquareSize(int size);
         void setDarkColor(const QColor &color);
@@ -38,6 +41,7 @@ class TCheckerBoardWidget : public QLabel
         int mSquareSize = 10;
         QColor mDarkColor = Qt::black;
         QColor mLightColor = Qt::white;
+        QColor mForeground{Qt::transparent};
 };
 
 #endif // TCHECKERBOARDWIDGET_H

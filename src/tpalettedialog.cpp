@@ -126,7 +126,7 @@ void TPaletteDialog::updateFromRgb()
     currentColor().value = value;
 
     refreshCurrentListItem();
-    refreshEditor();
+    refreshEditor(true);
 };
 
 bool TPaletteDialog::paletteExist(const QString& name) const
@@ -465,8 +465,10 @@ void TPaletteDialog::refreshCurrentListItem()
     item->setIcon(colorIcon(ce.color()));
 }
 
-void TPaletteDialog::refreshEditor()
+void TPaletteDialog::refreshEditor(bool noColors)
 {
+    DECL_TRACER("TPaletteDialog::refreshEditor(bool noColors)");
+
     const QSignalBlocker brightnessBlocker(ui->verticalSliderBrightness);
     const QSignalBlocker transparencyBlocker(ui->horizontalSliderOpacity);
     const QSignalBlocker indexBlocker(ui->spinBoxIndex);
@@ -493,9 +495,12 @@ void TPaletteDialog::refreshEditor()
     ui->spinBoxSat->setValue(entry.saturation);
     ui->spinBoxBright->setValue(entry.value);
 
-    ui->spinBoxRed->setValue(color.red());
-    ui->spinBoxGreen->setValue(color.green());
-    ui->spinBoxBlue->setValue(color.blue());
+    if (!noColors)
+    {
+        ui->spinBoxRed->setValue(color.red());
+        ui->spinBoxGreen->setValue(color.green());
+        ui->spinBoxBlue->setValue(color.blue());
+    }
 
     ui->spinBoxOpacity->setValue(255 - entry.alpha);
 
@@ -679,27 +684,25 @@ void TPaletteDialog::on_pushButtonImport_clicked()
 
     QFile file(path);
 
-    if (!file.open(QIODevice::ReadOnly)) {
-        QMessageBox::warning(
-            this, tr("Import failed"), file.errorString()
-        );
-
+    if (!file.open(QIODevice::ReadOnly))
+    {
+        QMessageBox::warning(this, tr("Import failed"), file.errorString());
         return;
     }
 
     const QByteArray data = file.readAll();
 
-    if (file.error() != QFileDevice::NoError) {
-        QMessageBox::warning(
-            this, "Import failed", file.errorString()
-        );
+    if (file.error() != QFileDevice::NoError)
+    {
+        QMessageBox::warning(this, tr("Import failed"), file.errorString());
         return;
     }
 
     Palette palette;
     QString error;
 
-    if (!paletteFromJson(data, palette, error)) {
+    if (!paletteFromJson(data, palette, error))
+    {
         QMessageBox::warning(this, tr("Import failed"), error);
         return;
     }
@@ -724,17 +727,15 @@ void TPaletteDialog::on_pushButtonExport_clicked()
     QSaveFile file(path);
     const QByteArray data = paletteToJson(currentPalette());
 
-    if (!file.open(QIODevice::WriteOnly)) {
-        QMessageBox::warning(
-            this, "Export failed", file.errorString()
-        );
+    if (!file.open(QIODevice::WriteOnly))
+    {
+        QMessageBox::warning(this, tr("Export failed"), file.errorString());
         return;
     }
 
-    if (file.write(data) != data.size() || !file.commit()) {
-        QMessageBox::warning(
-            this, tr("Export failed"), file.errorString()
-        );
+    if (file.write(data) != data.size() || !file.commit())
+    {
+        QMessageBox::warning(this, tr("Export failed"), file.errorString());
     }
 }
 
@@ -802,7 +803,8 @@ void TPaletteDialog::on_pushButtonClearEntry_clicked()
 {
     DECL_TRACER("TPaletteDialog::on_pushButtonClearEntry_clicked()");
 
-    if (currentPalette().colors.size() <= 1) {
+    if (currentPalette().colors.size() <= 1)
+    {
         QMessageBox::information(this, tr("Clear Entry"), tr("A palette must contain at least one color."));
         return;
     }
@@ -898,7 +900,7 @@ void TPaletteDialog::on_lineEditHex_editingFinished()
     {
         QMessageBox::warning(
             this,
-            "Invalid hex color",
+            tr("Invalid hex color"),
             "Enter #RRGGBB or #AARRGGBB."
         );
 

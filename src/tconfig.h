@@ -58,6 +58,8 @@ class TConfig
         QString& getProgName() { return mProgName; }
         int getSplitterPosition() { return mSplitterPosition; }
         void setSplitterPosition(int pos) { mSplitterPosition = pos; }
+        QVector<QColor> &getColorArray() { return mColors; }
+        void setColorArray(const QVector<QColor> &colors) { mColors = colors; }
 
         bool getSystemGeneratedName() { return mSystemGeneratedName; }
         void setSystemGeneratedName(bool name) { mSystemGeneratedName = name; }
@@ -98,6 +100,7 @@ class TConfig
         void setTransparencyStyle(int style) { mTransparencyStyle = style; }
         int getTransparencySize() { return mTransparencySize; }
         void setTransparencySize(int t) { mTransparencySize = t; }
+        int getTransparencySquare();
         QColor getTransparencyCustomColor1() { return mTransparencyCustomColor1; }
         void setTransparencyCustomColor1(const QColor& col) { mTransparencyCustomColor1 = col; }
         QColor getTransparencyCustomColor2() { return mTransparencyCustomColor2; }
@@ -161,6 +164,7 @@ class TConfig
         bool mInitialized{false};           // TRUE = Configuration was initialized
         QString mLastDirectory;             // The last directory a file was loaded from
         QRect mPosition;                    // The last position and size of the main window
+        QVector<QColor> mColors;            // The colors last selected
         // Debugging options
         QString mLogFile;                   // An optional logfile
         QString mLogLevel;                  // The loglevels

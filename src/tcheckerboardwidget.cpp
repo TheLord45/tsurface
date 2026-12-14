@@ -57,12 +57,33 @@ void TCheckerBoardWidget::setLightColor(const QColor &color)
     updateCheckerboard();
 }
 
+void TCheckerBoardWidget::setForeground(const QColor &color)
+{
+    DECL_TRACER("TCheckerBoardWidget::setForeground(const QColor &color)");
+
+    mForeground = color;
+    updateCheckerboard();
+}
+
+void TCheckerBoardWidget::setProperties(const QColor &dark, const QColor &light, const QColor &color, int square)
+{
+    DECL_TRACER("TCheckerBoardWidget::setProperties(const QColor &dark, const QColor &light, const QColor &color, int square)");
+
+    mDarkColor = dark;
+    mLightColor = light;
+    mForeground = color;
+    mSquareSize = square;
+    updateCheckerboard();
+}
+
 void TCheckerBoardWidget::updateCheckerboard()
 {
     int w = width();
     int h = height();
     QPixmap pixmap(w, h);
     pixmap.fill(mLightColor);
+    QPixmap pixForeground(w, h);
+    pixForeground.fill(mForeground);
 
     QPainter painter(&pixmap);
     painter.setPen(Qt::NoPen);
@@ -76,6 +97,9 @@ void TCheckerBoardWidget::updateCheckerboard()
             painter.drawRect(x, y, mSquareSize, mSquareSize);
         }
     }
+
+    if (mForeground != Qt::transparent && mForeground.isValid())
+        painter.drawPixmap(QPoint(0, 0), pixForeground);
 
     setPixmap(pixmap);
 }

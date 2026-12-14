@@ -224,6 +224,18 @@ qt_add_executable(tsurface
     tlineeditelide.h
     tcolorpicker.cpp
     tcolorpicker.h
+    tpalette.cpp
+    tpalette.h
+    tcolorfield.cpp
+    tcolorfield.h
+    tcolorpreview.cpp
+    tcolorpreview.h
+    tcolorbrightnesspicker.cpp
+    tcolorbrightnesspicker.h
+    tcolordialog.cpp
+    tcolordialog.h
+    tcolorpaletteswatch.cpp
+    tcolorpaletteswatch.h
     tqmap.cpp
     tqmap.h
     tfsfreader.cpp
@@ -239,7 +251,6 @@ qt_add_executable(tsurface
     sliders.qrc
     fonts.qrc
     sounds.qrc
-    tpalette.h tpalette.cpp
 )
 
 # Use the Widgets module from Qt 6.
