@@ -41,6 +41,7 @@ class TElementGradientColors;
 class TElementSound;
 class TElementSingleBitmap;
 class TElementSpinBox;
+class QTreeWidgetItem;
 
 class TPropertiesStates : public QObject
 {
@@ -57,6 +58,7 @@ class TPropertiesStates : public QObject
         void setState(STATE_TYPE stype);
         bool isChanged() { return mChanged; }
         void update();
+        void updateItemHeight(QTreeWidgetItem *item, QTableWidget *table);
 
     protected:
         // Interface methods

@@ -135,8 +135,8 @@ void TPropertiesEvents::reset()
 {
     DECL_TRACER("TPropertiesEvents::reset()");
 
-    if (mPage && mPage->pageID > 0 && mChanged)
-        saveChangedData(mPage, TBL_EVENTS);
+//    if (mPage && mPage->pageID > 0 && mChanged)
+//        saveChangedData(mPage, TBL_EVENTS);
 
     mChanged = false;
     mPage = nullptr;

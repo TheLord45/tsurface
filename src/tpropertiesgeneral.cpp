@@ -275,8 +275,8 @@ void TPropertiesGeneral::clear()
 {
     DECL_TRACER("TPropertiesGeneral::clear()");
 
-    if (!mPage || (mPage->pageID > 0 && mChanged))
-        saveChangedData(mPage, TBL_GENERAL);
+//    if (!mPage || (mPage->pageID > 0 && mChanged))
+//        saveChangedData(mPage, TBL_GENERAL);
 
     mPage = nullptr;
     mChanged = false;

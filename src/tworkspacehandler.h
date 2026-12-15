@@ -48,6 +48,7 @@ class TWorkSpaceHandler
 
         static TWorkSpaceHandler& Current();
         static TWorkSpaceHandler& Current(QTreeView *tree, QTableWidget *general, QTableWidget *prog, QTreeWidget *states, QTableWidget *events, QWidget *parent=nullptr);
+        static void WshClear();
 
         void setParent(QWidget *widget);
         void setWorkspacePagesWidget(QTreeView *tree);
@@ -57,8 +58,8 @@ class TWorkSpaceHandler
         void setStateType(STATE_TYPE st);
         void setObjectGeometry(int pageID, int bi, const QRect& geom);
         void setActualObject(TObjectHandler *object, int index=-1);
-        void clear();
         void invalidateObject() { mObject = nullptr; }
+        void reset();
 
         void setPage(const QString& name);
         void setPage(int id, bool load=true, Page::PAGE_t *page=nullptr);

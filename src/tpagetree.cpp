@@ -171,6 +171,7 @@ void TPageTree::resetTree()
     disconnect(mTreeView, &QTreeView::pressed, this, &TPageTree::onClicked);
     disconnect(mTreeView, &QTreeView::doubleClicked, this, &TPageTree::onDoubleClicked);
     delete mTreeView;
+    mTreeView = nullptr;
 }
 
 /**

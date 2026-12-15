@@ -147,16 +147,25 @@ void TWorkSpaceHandler::setActualObject(TObjectHandler *object, int index)
     TPropertiesEvents::setObjectIndex(index);
 }
 
-void TWorkSpaceHandler::clear()
+void TWorkSpaceHandler::WshClear()
 {
-    DECL_TRACER("TWorkSpaceHandler::clear()");
+    DECL_TRACER("TWorkSpaceHandler::WshClear()");
+
+    if (mCurrent)
+        delete mCurrent;
+
+    mCurrent = nullptr;
+}
+
+void TWorkSpaceHandler::reset()
+{
+    DECL_TRACER("TWorkSpaceHandler::reset()");
 
     TPropertiesGeneral::clear();
     TPropertiesProgramming::clear();
     TPropertiesStates::clear();
     TPropertiesEvents::reset();
 }
-
 void TWorkSpaceHandler::setPage(const QString& name)
 {
     DECL_TRACER("TWorkSpaceHandler::setPage(const QString& name)");

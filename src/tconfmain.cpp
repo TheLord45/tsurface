@@ -1115,6 +1115,16 @@ void TConfMain::reset()
     mConfMain = nullptr;
 }
 
+void TConfMain::clear()
+{
+    DECL_TRACER("TConfMain::clear()");
+
+    if (mCurrent)
+        delete mCurrent;
+
+    mCurrent = nullptr;
+}
+
 QSize TConfMain::getPanelSize()
 {
     DECL_TRACER("TConfMain::getPanelSize()");

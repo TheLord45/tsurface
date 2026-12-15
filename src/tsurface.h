@@ -31,6 +31,8 @@ class tsurface;
 
 class TResizableWidget;
 class QMdiSubWindow;
+class QTreeWidgetItem;
+class QTableWidget;
 
 class winCloseEater : public QObject
 {
@@ -80,6 +82,9 @@ class TSurface : public QMainWindow
         void onRedrawObject(const ObjHandler::TOBJECT_t& object, int pageID, int instance=0);
         // Splitter
         void onSplitterMoved(int pos, int index);
+        // Tree widget for states
+        void onItemCollapsed(QTreeWidgetItem *item);
+        void onItemExpanded(QTreeWidgetItem *item);
 
     private slots:
         // Menu: File
@@ -253,6 +258,7 @@ class TSurface : public QMainWindow
 
     private:
         void initMenu(bool enable=false);
+        void init();
         void initMenuHaveProject();
         QString createTemporaryPath(const QString& name);
         bool createNewFileStructure();
@@ -264,6 +270,7 @@ class TSurface : public QMainWindow
         void setWindowSize(const QSize& size, QWidget *widget);
         void setWindowSize(int width, int height, QWidget *widget);
         QSize calcOutherWindowSize(QWidget *widget);
+        void closeProject();
 
         const std::unique_ptr<Ui::tsurface> m_ui;
         bool mForceClose{false};

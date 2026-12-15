@@ -241,13 +241,34 @@ void TPropertiesStates::clear()
 {
     DECL_TRACER("TPropertiesStates::clear()");
 
-    if (mPage && mPage->pageID > 0 && mChanged)
-        saveChangedData(mPage, TBL_STATES);
+//    if (mPage && mPage->pageID > 0 && mChanged)
+//        saveChangedData(mPage, TBL_STATES);
 
     mChanged = false;
     mPage = nullptr;
     mTreeWidget->clear();
     mTreeWidget->setColumnCount(0);
+}
+
+void TPropertiesStates::updateItemHeight(QTreeWidgetItem *item, QTableWidget *table)
+{
+    DECL_TRACER("TSurface::updateItemHeight(QTreeWidgetItem *item, QTableWidget *table)");
+
+    // Include the table's frame and horizontal header.
+    int height = 2 * table->frameWidth();
+
+    if (!table->horizontalHeader()->isHidden())
+        height += table->horizontalHeader()->sizeHint().height();
+
+    // Include the height of every visible row.
+    for (int row = 0; row < table->rowCount(); ++row)
+    {
+        if (!table->isRowHidden(row))
+            height += table->rowHeight(row);
+    }
+
+    table->setFixedHeight(height);
+    item->setSizeHint(0, QSize(0, height));
 }
 
 void TPropertiesStates::setTable(QTableWidget *table, int instance)
@@ -263,20 +284,18 @@ void TPropertiesStates::setTable(QTableWidget *table, int instance)
     QFont font = TConfMain::Current().getFontBase();
     font.setPointSize(TConfMain::Current().getFontBaseSize());
 
-    int totalHeight = 0;    // Calculate the total height of the table widget depending on the visible lines.
-
     if (!isValidObjectIndex())
     {
         if (mPage->popupType == Page::PT_PAGE)
         {
             MSG_DEBUG("Recreating table for page " << mPage->pageID);
             table->setRowHidden(TTEXT_FILL_TYPE, false);
-            totalHeight += setTableWidget(table, TTEXT_FILL_TYPE, 1, mPage->srPage.ft, W_COMBO, font);
+            setTableWidget(table, TTEXT_FILL_TYPE, 1, mPage->srPage.ft, W_COMBO, font);
 
             if (!mPage->srPage.ft.isEmpty() && mPage->srPage.ft != "solid")
             {
                 table->setRowHidden(TTEXT_FILL_GRADIENT_COLORS, false);
-                totalHeight += setTableWidget(table, TTEXT_FILL_GRADIENT_COLORS, 1, mPage->srPage.gradientColors, W_GRADIENTCOLORS);
+                setTableWidget(table, TTEXT_FILL_GRADIENT_COLORS, 1, mPage->srPage.gradientColors, W_GRADIENTCOLORS);
 
                 if (mPage->srPage.ft == "radial")
                 {
@@ -284,29 +303,29 @@ void TPropertiesStates::setTable(QTableWidget *table, int instance)
                     table->setRowHidden(TTEXT_GRADIENT_CENTER_X, false);
                     table->setRowHidden(TTEXT_GRADIENT_CENTER_Y, false);
 
-                    totalHeight += setTableWidget(table, TTEXT_GRADIENT_RADIUS, 1, mPage->srPage.gr, W_SPINBOX, font);
-                    totalHeight += setTableWidget(table, TTEXT_GRADIENT_RADIUS, 1, mPage->srPage.gx, W_SPINBOX, font);
-                    totalHeight += setTableWidget(table, TTEXT_GRADIENT_RADIUS, 1, mPage->srPage.gy, W_SPINBOX, font);
+                    setTableWidget(table, TTEXT_GRADIENT_RADIUS, 1, mPage->srPage.gr, W_SPINBOX, font);
+                    setTableWidget(table, TTEXT_GRADIENT_RADIUS, 1, mPage->srPage.gx, W_SPINBOX, font);
+                    setTableWidget(table, TTEXT_GRADIENT_RADIUS, 1, mPage->srPage.gy, W_SPINBOX, font);
                 }
             }
             else
             {
                 table->setRowHidden(TTEXT_FILL_COLOR, false);
-                totalHeight += setTableWidget(table, TTEXT_FILL_COLOR, 1, mPage->srPage.cf, W_COLORSELECTOR, font);
+                setTableWidget(table, TTEXT_FILL_COLOR, 1, mPage->srPage.cf, W_COLORSELECTOR, font);
             }
 
             table->setRowHidden(TTEXT_TEXT_COLOR, false);
             table->setRowHidden(TTEXT_TEXT_EFFECT_COLOR, false);
             table->setRowHidden(TTEXT_VIDEO_FILL, false);
 
-            totalHeight += setTableWidget(table, TTEXT_TEXT_COLOR, 1, mPage->srPage.ct, W_COLORSELECTOR, font);
-            totalHeight += setTableWidget(table, TTEXT_TEXT_EFFECT_COLOR, 1, mPage->srPage.ec, W_COLORSELECTOR, font);
-            totalHeight += setTableWidget(table, TTEXT_VIDEO_FILL, 1, mPage->srPage.vf, W_COMBO, font);
+            setTableWidget(table, TTEXT_TEXT_COLOR, 1, mPage->srPage.ct, W_COLORSELECTOR, font);
+            setTableWidget(table, TTEXT_TEXT_EFFECT_COLOR, 1, mPage->srPage.ec, W_COLORSELECTOR, font);
+            setTableWidget(table, TTEXT_VIDEO_FILL, 1, mPage->srPage.vf, W_COMBO, font);
 
             if (mPage->srPage.vf == "100")
             {
                 table->setRowHidden(TTEXT_STREAMING_SOURCE, false);
-                totalHeight += setTableWidget(table, TTEXT_STREAMING_SOURCE, 1, mPage->srPage.dv, W_TEXT, font);
+                setTableWidget(table, TTEXT_STREAMING_SOURCE, 1, mPage->srPage.dv, W_TEXT, font);
             }
 
             table->setRowHidden(TTEXT_BITMAPS, false);
@@ -315,51 +334,51 @@ void TPropertiesStates::setTable(QTableWidget *table, int instance)
             table->setRowHidden(TTEXT_TEXT, false);
             table->setRowHidden(TTEXT_TEXT_JUSTIFICATION, false);
 
-            totalHeight += setTableWidget(table, TTEXT_BITMAPS, 1, mPage->srPage.bitmaps, W_BITMAPSELECTOR);
-            totalHeight += setTableWidget(table, TTEXT_FONT, 1, mPage->srPage.ff, W_FONT, font);
-            totalHeight += setTableWidget(table, TTEXT_FONT_SIZE, 1, mPage->srPage.fs, W_SPINBOX, font);
+            setTableWidget(table, TTEXT_BITMAPS, 1, mPage->srPage.bitmaps, W_BITMAPSELECTOR);
+            setTableWidget(table, TTEXT_FONT, 1, mPage->srPage.ff, W_FONT, font);
+            setTableWidget(table, TTEXT_FONT_SIZE, 1, mPage->srPage.fs, W_SPINBOX, font);
             font = TFonts::getFont(mPage->srPage.ff);
             font.setPointSize(mPage->srPage.fs > 0 ? mPage->srPage.fs : TConfMain::Current().getFontBaseSize());
-            totalHeight += setTableWidget(table, TTEXT_TEXT, 1, mPage->srPage.te, W_TEXT, font);
-            totalHeight += setTableWidget(table, TTEXT_TEXT_JUSTIFICATION, 1, mPage->srPage.jt, W_COMBO, font);
+            setTableWidget(table, TTEXT_TEXT, 1, mPage->srPage.te, W_TEXT, font);
+            setTableWidget(table, TTEXT_TEXT_JUSTIFICATION, 1, mPage->srPage.jt, W_COMBO, font);
 
             if (mPage->srPage.jt == ObjHandler::ORI_ABSOLUT)
             {
                 table->setRowHidden(TTEXT_TEXT_POSITION_X, false);
                 table->setRowHidden(TTEXT_TEXT_POSITION_Y, false);
 
-                totalHeight += setTableWidget(table, TTEXT_TEXT_POSITION_X, 1, mPage->srPage.tx, W_SPINBOX, font);
-                totalHeight += setTableWidget(table, TTEXT_TEXT_POSITION_Y, 1, mPage->srPage.ty, W_SPINBOX, font);
+                setTableWidget(table, TTEXT_TEXT_POSITION_X, 1, mPage->srPage.tx, W_SPINBOX, font);
+                setTableWidget(table, TTEXT_TEXT_POSITION_Y, 1, mPage->srPage.ty, W_SPINBOX, font);
             }
 
             table->setRowHidden(TTEXT_TEXT_EFFECT, false);
             table->setRowHidden(TTEXT_WORD_WRAP, false);
 
-            totalHeight += setTableWidget(table, TTEXT_TEXT_EFFECT, 1, mPage->srPage.et, W_TEXTEFFECT, font);
-            totalHeight += setTableWidget(table, TTEXT_WORD_WRAP, 1, mPage->srPage.ty, W_COMBO, font);
+            setTableWidget(table, TTEXT_TEXT_EFFECT, 1, mPage->srPage.et, W_TEXTEFFECT, font);
+            setTableWidget(table, TTEXT_WORD_WRAP, 1, mPage->srPage.ty, W_COMBO, font);
         }
         else if (mPage->popupType == Page::PT_POPUP || mPage->popupType == Page::PT_SUBPAGE)
         {
             MSG_DEBUG("Recreating table for popup " << mPage->pageID);
             table->setRowHidden(TTEXT_BORDER_NAME, false);
-            totalHeight += setTableWidget(table, TTEXT_BORDER_NAME, 1, mPage->srPage.bs, W_BORDERNAME, font);
+            setTableWidget(table, TTEXT_BORDER_NAME, 1, mPage->srPage.bs, W_BORDERNAME, font);
 
             if (mPage->srPage.bs.isEmpty())
             {
                 table->setRowHidden(TTEXT_CHAMELEON_IMAGE, false);
-                totalHeight += setTableWidget(table, TTEXT_CHAMELEON_IMAGE, 1, mPage->srPage.mi, W_BITMAPSELECTOR, font);
+                setTableWidget(table, TTEXT_CHAMELEON_IMAGE, 1, mPage->srPage.mi, W_BITMAPSELECTOR, font);
             }
 
             table->setRowHidden(TTEXT_BORDER_COLOR, false);
             table->setRowHidden(TTEXT_FILL_TYPE, false);
 
-            totalHeight += setTableWidget(table, TTEXT_BORDER_COLOR, 1, mPage->srPage.cb, W_COLORSELECTOR, font);
-            totalHeight += setTableWidget(table, TTEXT_FILL_TYPE, 1, mPage->srPage.ft, W_COMBO, font);
+            setTableWidget(table, TTEXT_BORDER_COLOR, 1, mPage->srPage.cb, W_COLORSELECTOR, font);
+            setTableWidget(table, TTEXT_FILL_TYPE, 1, mPage->srPage.ft, W_COMBO, font);
 
             if (!mPage->srPage.ft.isEmpty() && mPage->srPage.ft != "solid")
             {
                 table->setRowHidden(TTEXT_FILL_GRADIENT_COLORS, false);
-                totalHeight += setTableWidget(table, TTEXT_FILL_GRADIENT_COLORS, 1, mPage->srPage.gradientColors, W_GRADIENTCOLORS);
+                setTableWidget(table, TTEXT_FILL_GRADIENT_COLORS, 1, mPage->srPage.gradientColors, W_GRADIENTCOLORS);
 
                 if (mPage->srPage.ft == "radial")
                 {
@@ -367,29 +386,29 @@ void TPropertiesStates::setTable(QTableWidget *table, int instance)
                     table->setRowHidden(TTEXT_GRADIENT_CENTER_X, false);
                     table->setRowHidden(TTEXT_GRADIENT_CENTER_Y, false);
 
-                    totalHeight += setTableWidget(table, TTEXT_GRADIENT_RADIUS, 1, mPage->srPage.gr, W_SPINBOX, font);
-                    totalHeight += setTableWidget(table, TTEXT_GRADIENT_CENTER_X, 1, mPage->srPage.gx, W_SPINBOX, font);
-                    totalHeight += setTableWidget(table, TTEXT_GRADIENT_CENTER_Y, 1, mPage->srPage.gy, W_SPINBOX, font);
+                    setTableWidget(table, TTEXT_GRADIENT_RADIUS, 1, mPage->srPage.gr, W_SPINBOX, font);
+                    setTableWidget(table, TTEXT_GRADIENT_CENTER_X, 1, mPage->srPage.gx, W_SPINBOX, font);
+                    setTableWidget(table, TTEXT_GRADIENT_CENTER_Y, 1, mPage->srPage.gy, W_SPINBOX, font);
                 }
             }
             else
             {
                 table->setRowHidden(TTEXT_FILL_COLOR, false);
-                totalHeight += setTableWidget(table, TTEXT_FILL_COLOR, 1, mPage->srPage.cf, W_COLORSELECTOR, font);
+                setTableWidget(table, TTEXT_FILL_COLOR, 1, mPage->srPage.cf, W_COLORSELECTOR, font);
             }
 
             table->setRowHidden(TTEXT_TEXT_COLOR, false);
             table->setRowHidden(TTEXT_TEXT_EFFECT_COLOR, false);
             table->setRowHidden(TTEXT_VIDEO_FILL, false);
 
-            totalHeight += setTableWidget(table, TTEXT_TEXT_COLOR, 1, mPage->srPage.ct, W_COLORSELECTOR, font);
-            totalHeight += setTableWidget(table, TTEXT_TEXT_EFFECT_COLOR, 1, mPage->srPage.ec, W_COLORSELECTOR, font);
-            totalHeight += setTableWidget(table, TTEXT_VIDEO_FILL, 1, mPage->srPage.vf, W_COMBO, font);
+            setTableWidget(table, TTEXT_TEXT_COLOR, 1, mPage->srPage.ct, W_COLORSELECTOR, font);
+            setTableWidget(table, TTEXT_TEXT_EFFECT_COLOR, 1, mPage->srPage.ec, W_COLORSELECTOR, font);
+            setTableWidget(table, TTEXT_VIDEO_FILL, 1, mPage->srPage.vf, W_COMBO, font);
 
             if (mPage->srPage.vf == "100")
             {
                 table->setRowHidden(TTEXT_STREAMING_SOURCE, false);
-                totalHeight += setTableWidget(table, TTEXT_STREAMING_SOURCE, 1, mPage->srPage.dv, W_TEXT, font);
+                setTableWidget(table, TTEXT_STREAMING_SOURCE, 1, mPage->srPage.dv, W_TEXT, font);
             }
 
             table->setRowHidden(TTEXT_BITMAPS, false);
@@ -398,28 +417,28 @@ void TPropertiesStates::setTable(QTableWidget *table, int instance)
             table->setRowHidden(TTEXT_TEXT, false);
             table->setRowHidden(TTEXT_TEXT_JUSTIFICATION, false);
 
-            totalHeight += setTableWidget(table, TTEXT_BITMAPS, 1, mPage->srPage.bitmaps, W_BITMAPSELECTOR);
-            totalHeight += setTableWidget(table, TTEXT_FONT, 1, mPage->srPage.ff, W_FONT, font);
-            totalHeight += setTableWidget(table, TTEXT_FONT_SIZE, 1, mPage->srPage.fs, W_SPINBOX, font);
+            setTableWidget(table, TTEXT_BITMAPS, 1, mPage->srPage.bitmaps, W_BITMAPSELECTOR);
+            setTableWidget(table, TTEXT_FONT, 1, mPage->srPage.ff, W_FONT, font);
+            setTableWidget(table, TTEXT_FONT_SIZE, 1, mPage->srPage.fs, W_SPINBOX, font);
             font = TFonts::getFont(mPage->srPage.ff);
             font.setPointSize(mPage->srPage.fs > 0 ? mPage->srPage.fs : TConfMain::Current().getFontBaseSize());
-            totalHeight += setTableWidget(table, TTEXT_TEXT, 1, mPage->srPage.te, W_TEXT, font);
-            totalHeight += setTableWidget(table, TTEXT_TEXT_JUSTIFICATION, 1, mPage->srPage.jt, W_COMBO, font);
+            setTableWidget(table, TTEXT_TEXT, 1, mPage->srPage.te, W_TEXT, font);
+            setTableWidget(table, TTEXT_TEXT_JUSTIFICATION, 1, mPage->srPage.jt, W_COMBO, font);
 
             if (mPage->srPage.jt == ObjHandler::ORI_ABSOLUT)
             {
                 table->setRowHidden(TTEXT_TEXT_POSITION_X, false);
                 table->setRowHidden(TTEXT_TEXT_POSITION_Y, false);
 
-                totalHeight += setTableWidget(table, TTEXT_TEXT_POSITION_X, 1, mPage->srPage.tx, W_SPINBOX, font);
-                totalHeight += setTableWidget(table, TTEXT_TEXT_POSITION_Y, 1, mPage->srPage.ty, W_SPINBOX, font);
+                setTableWidget(table, TTEXT_TEXT_POSITION_X, 1, mPage->srPage.tx, W_SPINBOX, font);
+                setTableWidget(table, TTEXT_TEXT_POSITION_Y, 1, mPage->srPage.ty, W_SPINBOX, font);
             }
 
             table->setRowHidden(TTEXT_TEXT_EFFECT, false);
             table->setRowHidden(TTEXT_WORD_WRAP, false);
 
-            totalHeight += setTableWidget(table, TTEXT_TEXT_EFFECT, 1, mPage->srPage.et, W_TEXTEFFECT, font);
-            totalHeight += setTableWidget(table, TTEXT_WORD_WRAP, 1, mPage->srPage.ty, W_COMBO, font);
+            setTableWidget(table, TTEXT_TEXT_EFFECT, 1, mPage->srPage.et, W_TEXTEFFECT, font);
+            setTableWidget(table, TTEXT_WORD_WRAP, 1, mPage->srPage.ty, W_COMBO, font);
         }
     }
     else
@@ -441,13 +460,13 @@ void TPropertiesStates::setTable(QTableWidget *table, int instance)
                 (instance == 1 && mActObject.type == ObjHandler::TEXT_INPUT))
             {
                 table->setRowHidden(TTEXT_BORDER_NAME, false);
-                totalHeight += setTableWidget(table, TTEXT_BORDER_NAME, 1, mActSr.bs, W_BORDERNAME, font);
+                setTableWidget(table, TTEXT_BORDER_NAME, 1, mActSr.bs, W_BORDERNAME, font);
             }
 
             if (mActObject.type != ObjHandler::TEXT_INPUT && mActSr.bs.isEmpty())
             {
                 table->setRowHidden(TTEXT_CHAMELEON_IMAGE, false);
-                totalHeight += setTableWidget(table, TTEXT_CHAMELEON_IMAGE, 1, mActSr.mi, W_BITMAPSELECTOR, font);
+                setTableWidget(table, TTEXT_CHAMELEON_IMAGE, 1, mActSr.mi, W_BITMAPSELECTOR, font);
             }
         }
 
@@ -456,16 +475,16 @@ void TPropertiesStates::setTable(QTableWidget *table, int instance)
             (instance == 1 && mActObject.type == ObjHandler::TEXT_INPUT))
         {
             table->setRowHidden(TTEXT_BORDER_COLOR, false);
-            totalHeight += setTableWidget(table, TTEXT_BORDER_COLOR, 1, mActSr.cb, W_COLORSELECTOR, font);
+            setTableWidget(table, TTEXT_BORDER_COLOR, 1, mActSr.cb, W_COLORSELECTOR, font);
         }
 
         table->setRowHidden(TTEXT_FILL_TYPE, false);
-        totalHeight += setTableWidget(table, TTEXT_FILL_TYPE, 1, mActSr.ft, W_COMBO, font);
+        setTableWidget(table, TTEXT_FILL_TYPE, 1, mActSr.ft, W_COMBO, font);
 
         if (!mActSr.ft.isEmpty() && mActSr.ft != "solid")
         {
             table->setRowHidden(TTEXT_FILL_GRADIENT_COLORS, false);
-            totalHeight += setTableWidget(table, TTEXT_FILL_GRADIENT_COLORS, 1, mActSr.gradientColors, W_GRADIENTCOLORS);
+            setTableWidget(table, TTEXT_FILL_GRADIENT_COLORS, 1, mActSr.gradientColors, W_GRADIENTCOLORS);
 
             if (mActSr.ft == "radial")
             {
@@ -473,30 +492,30 @@ void TPropertiesStates::setTable(QTableWidget *table, int instance)
                 table->setRowHidden(TTEXT_GRADIENT_CENTER_X, false);
                 table->setRowHidden(TTEXT_GRADIENT_CENTER_Y, false);
 
-                totalHeight += setTableWidget(table, TTEXT_GRADIENT_RADIUS, 1, mActSr.gr, W_SPINBOX, font);
-                totalHeight += setTableWidget(table, TTEXT_GRADIENT_CENTER_X, 1, mActSr.gx, W_SPINBOX, font);
-                totalHeight += setTableWidget(table, TTEXT_GRADIENT_CENTER_Y, 1, mActSr.gy, W_SPINBOX, font);
+                setTableWidget(table, TTEXT_GRADIENT_RADIUS, 1, mActSr.gr, W_SPINBOX, font);
+                setTableWidget(table, TTEXT_GRADIENT_CENTER_X, 1, mActSr.gx, W_SPINBOX, font);
+                setTableWidget(table, TTEXT_GRADIENT_CENTER_Y, 1, mActSr.gy, W_SPINBOX, font);
             }
         }
         else
         {
             table->setRowHidden(TTEXT_FILL_COLOR, false);
-            totalHeight += setTableWidget(table, TTEXT_FILL_COLOR, 1, mActSr.cf, W_COLORSELECTOR, font);
+            setTableWidget(table, TTEXT_FILL_COLOR, 1, mActSr.cf, W_COLORSELECTOR, font);
         }
 
         table->setRowHidden(TTEXT_TEXT_COLOR, false);
-        totalHeight += setTableWidget(table, TTEXT_TEXT_COLOR, 1, mActSr.ct, W_COLORSELECTOR, font);
+        setTableWidget(table, TTEXT_TEXT_COLOR, 1, mActSr.ct, W_COLORSELECTOR, font);
 
         if (mActObject.type != ObjHandler::TEXT_INPUT || (mActObject.type == ObjHandler::TEXT_INPUT && instance < 1))
         {
             table->setRowHidden(TTEXT_TEXT_EFFECT_COLOR, false);
-            totalHeight += setTableWidget(table, TTEXT_TEXT_EFFECT_COLOR, 1, mActSr.ec, W_COLORSELECTOR, font);
+            setTableWidget(table, TTEXT_TEXT_EFFECT_COLOR, 1, mActSr.ec, W_COLORSELECTOR, font);
         }
 
         if (mActObject.type == ObjHandler::SUBPAGE_VIEW)
         {
             table->setRowHidden(TTEXT_SUBPAGE_LAYOUT_COLOR, false);
-            totalHeight += setTableWidget(table, TTEXT_SUBPAGE_LAYOUT_COLOR, 1, mActSr.lc, W_COLORSELECTOR, font);
+            setTableWidget(table, TTEXT_SUBPAGE_LAYOUT_COLOR, 1, mActSr.lc, W_COLORSELECTOR, font);
         }
 
         if ((instance != 1 && mActObject.type != ObjHandler::BARGRAPH) ||
@@ -504,23 +523,23 @@ void TPropertiesStates::setTable(QTableWidget *table, int instance)
             (instance == 1 && mActObject.type == ObjHandler::TEXT_INPUT))
         {
             table->setRowHidden(TTEXT_OVERALL_OPACITY, false);
-            totalHeight += setTableWidget(table, TTEXT_OVERALL_OPACITY, 1, mActSr.oo, W_SPINBOX, font);
+            setTableWidget(table, TTEXT_OVERALL_OPACITY, 1, mActSr.oo, W_SPINBOX, font);
         }
 
         if (mActObject.type != ObjHandler::LISTVIEW &&
             mActObject.type != ObjHandler::TEXT_INPUT)
         {
             table->setRowHidden(TTEXT_VIDEO_FILL, false);
-            totalHeight += setTableWidget(table, TTEXT_VIDEO_FILL, 1, mActSr.vf, W_COMBO, font);
+            setTableWidget(table, TTEXT_VIDEO_FILL, 1, mActSr.vf, W_COMBO, font);
 
             if (mActSr.vf == "100")
             {
                 table->setRowHidden(TTEXT_STREAMING_SOURCE, false);
-                totalHeight += setTableWidget(table, TTEXT_STREAMING_SOURCE, 1, mActSr.dv, W_TEXT, font);
+                setTableWidget(table, TTEXT_STREAMING_SOURCE, 1, mActSr.dv, W_TEXT, font);
             }
 
             table->setRowHidden(TTEXT_BITMAPS, false);
-            totalHeight += setTableWidget(table, TTEXT_BITMAPS, 1, mActSr.bitmaps, W_BITMAPSELECTOR);
+            setTableWidget(table, TTEXT_BITMAPS, 1, mActSr.bitmaps, W_BITMAPSELECTOR);
         }
 
         if (mActObject.type != ObjHandler::TEXT_INPUT || (mActObject.type == ObjHandler::TEXT_INPUT && instance < 1))
@@ -528,8 +547,8 @@ void TPropertiesStates::setTable(QTableWidget *table, int instance)
             table->setRowHidden(TTEXT_FONT, false);
             table->setRowHidden(TTEXT_FONT_SIZE, false);
 
-            totalHeight += setTableWidget(table, TTEXT_FONT, 1, mActSr.ff, W_FONT, font);
-            totalHeight += setTableWidget(table, TTEXT_FONT_SIZE, 1, mActSr.fs, W_SPINBOX, font);
+            setTableWidget(table, TTEXT_FONT, 1, mActSr.ff, W_FONT, font);
+            setTableWidget(table, TTEXT_FONT_SIZE, 1, mActSr.fs, W_SPINBOX, font);
 
             if (mActObject.type != ObjHandler::LISTVIEW)
             {
@@ -541,41 +560,37 @@ void TPropertiesStates::setTable(QTableWidget *table, int instance)
 
                     font = TFonts::getFont(mActSr.ff);
                     font.setPointSize(mActSr.fs > 0 ? mActSr.fs : TConfMain::Current().getFontBaseSize());
-                    totalHeight += setTableWidget(table, TTEXT_TEXT, 1, mActSr.te, W_TEXT, font);
-                    totalHeight += setTableWidget(table, TTEXT_TEXT_JUSTIFICATION, 1, mActSr.jt, W_COMBO, font);
+                    setTableWidget(table, TTEXT_TEXT, 1, mActSr.te, W_TEXT, font);
+                    setTableWidget(table, TTEXT_TEXT_JUSTIFICATION, 1, mActSr.jt, W_COMBO, font);
 
                     if (mActSr.jt == ObjHandler::ORI_ABSOLUT)
                     {
                         table->setRowHidden(TTEXT_TEXT_POSITION_X, false);
                         table->setRowHidden(TTEXT_TEXT_POSITION_Y, false);
 
-                        totalHeight += setTableWidget(table, TTEXT_TEXT_POSITION_X, 1, mActSr.tx, W_SPINBOX, font);
-                        totalHeight += setTableWidget(table, TTEXT_TEXT_POSITION_Y, 1, mActSr.ty, W_SPINBOX, font);
+                        setTableWidget(table, TTEXT_TEXT_POSITION_X, 1, mActSr.tx, W_SPINBOX, font);
+                        setTableWidget(table, TTEXT_TEXT_POSITION_Y, 1, mActSr.ty, W_SPINBOX, font);
                     }
                 }
             }
 
             table->setRowHidden(TTEXT_TEXT_EFFECT, false);
-            totalHeight += setTableWidget(table, TTEXT_TEXT_EFFECT, 1, mActSr.et, W_TEXTEFFECT, font);
+            setTableWidget(table, TTEXT_TEXT_EFFECT, 1, mActSr.et, W_TEXTEFFECT, font);
         }
 
         if (mActObject.type != ObjHandler::LISTVIEW &&
             mActObject.type != ObjHandler::TEXT_INPUT)
         {
             table->setRowHidden(TTEXT_WORD_WRAP, false);
-            totalHeight += setTableWidget(table, TTEXT_WORD_WRAP, 1, mActSr.ty, W_COMBO, font);
+            setTableWidget(table, TTEXT_WORD_WRAP, 1, mActSr.ty, W_COMBO, font);
 
             if (mActObject.type != ObjHandler::BARGRAPH)
             {
                 table->setRowHidden(TTEXT_SOUND, false);
-                totalHeight += setTableWidget(table, TTEXT_SOUND, 1, mActSr.sd, W_SOUND, font);
+                setTableWidget(table, TTEXT_SOUND, 1, mActSr.sd, W_SOUND, font);
             }
         }
     }
-
-    MSG_DEBUG("Table has minimum height " << totalHeight);
-    table->setMinimumHeight(totalHeight);
-    mTreeWidget->setMinimumHeight(totalHeight + mTreeWidget->height());
 }
 
 /**
@@ -613,7 +628,7 @@ void TPropertiesStates::createPage(bool force)
     mTreeWidget->clear();
     mTreeWidget->setColumnCount(1);
     mTreeWidget->setHeaderHidden(true);
-    QSignalBlocker sigBlocker(mTreeWidget);
+    const QSignalBlocker sigBlocker(mTreeWidget);
 
     QTreeWidgetItem *top = new QTreeWidgetItem(mTreeWidget);
     QString name;
@@ -632,7 +647,6 @@ void TPropertiesStates::createPage(bool force)
     QTableWidget *table = createTableWidget(mTreeWidget);
     mStates.append(table);
     mTreeWidget->setItemWidget(item, 0, table);
-    int totalHeight = table->height();
 
     if (!isAnyPage() && isValidObjectIndex() &&
             mPage->objects[mActObjectID]->getObject().type != ObjHandler::SUBPAGE_VIEW)
@@ -656,11 +670,6 @@ void TPropertiesStates::createPage(bool force)
             mTreeWidget->setItemWidget(item, 0, table);
         }
     }
-
-    MSG_DEBUG("Page total height: " << (totalHeight + mTreeWidget->height()) << ", table height: " << totalHeight);
-
-    if (totalHeight > 0)
-        mTreeWidget->setMaximumHeight(totalHeight + mTreeWidget->height());
 
     top->setExpanded(true);
     rebuildTree();
@@ -1006,6 +1015,7 @@ QString TPropertiesStates::getStateName(ObjHandler::BUTTONTYPE type, int instanc
         case ObjHandler::GENERAL:
         case ObjHandler::BARGRAPH:
         case ObjHandler::TEXT_INPUT:
+        case ObjHandler::MAP:
             switch(instance)
             {
                 case 0: name = tr("Off"); break;
@@ -1056,7 +1066,7 @@ int TPropertiesStates::setTableWidget(QTableWidget *table, int row, int col, con
     if (!w)
         return 0;
 
-    QSignalBlocker sigBlock(w);
+    const QSignalBlocker sigBlock(w);
 
     switch(etype)
     {

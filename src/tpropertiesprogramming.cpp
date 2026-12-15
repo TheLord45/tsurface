@@ -91,8 +91,16 @@ TPropertiesProgramming::TPropertiesProgramming(QTableWidget *table)
 
     mValidatePort = new TValidatePort(this);
     mIntValidator = new QIntValidator(this);
-    table->setSelectionBehavior(QAbstractItemView::SelectRows);
-    connect(table, &QTableWidget::cellActivated, this, &TPropertiesProgramming::onCellActivated);
+
+    if (table)
+    {
+        table->setSelectionBehavior(QAbstractItemView::SelectRows);
+        connect(table, &QTableWidget::cellActivated, this, &TPropertiesProgramming::onCellActivated);
+    }
+    else
+    {
+        MSG_WARNING("Got no table object!");
+    }
 }
 
 TPropertiesProgramming::~TPropertiesProgramming()
@@ -308,13 +316,13 @@ void TPropertiesProgramming::updateObject()
 void TPropertiesProgramming::clear()
 {
     DECL_TRACER("TPropertiesProgramming::clear()");
-
+/*
     if (!mPage)
         return;
 
     if (mPage->pageID > 0 && mChanged)
         saveChangedData(mPage, TBL_PROGRAM);
-
+*/
     mChanged = false;
     mPage = nullptr;
     mTable->clear();

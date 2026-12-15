@@ -162,6 +162,15 @@ void TPageHandler::reset()
     mMaxPopupNumber = 500;
 }
 
+void TPageHandler::clear()
+{
+    DECL_TRACER("TPageHandler::clear()");
+
+    if (mCurrent)
+        delete mCurrent;
+
+    mCurrent = nullptr;
+}
 void TPageHandler::setVisible(int number, bool visible)
 {
     DECL_TRACER("TPageHandler::setVisible(int number, bool visible)");

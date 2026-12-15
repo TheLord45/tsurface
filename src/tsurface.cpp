@@ -101,7 +101,7 @@ bool winCloseEater::eventFilter(QObject *obj, QEvent *event)
             if (id > 0)
             {
                 TPageHandler::Current().setVisible(id, false);
-                TWorkSpaceHandler::Current().clear();
+                TWorkSpaceHandler::Current().reset();
             }
         }
         break;
@@ -124,13 +124,15 @@ TSurface::TSurface(QWidget *parent)
 
     m_ui->mdiArea->setStyleSheet(QString("QMdiSubWindow{selection-background-color: %1;}").arg(TConfig::Current().getGutterColor().name()));
 
+    init();
+/*
     TWorkSpaceHandler::Current(m_ui->treeViewPages,
                                m_ui->tableWidgetGeneral,
                                m_ui->tableWidgetProgramming,
                                m_ui->treeWidgetStates,
                                m_ui->tableWidgetEvents,
                                this);
-
+*/
     int splitt = TConfig::Current().getSplitterPosition();
     MSG_DEBUG("Setting Splitter to " << splitt)
     QList<int> splittSize = { splitt, (TConfig::Current().getLastPosition().width() - splitt) };
@@ -150,15 +152,17 @@ TSurface::TSurface(QWidget *parent)
     // Add symbols to the toolbar
     initToolbar();
     // Initialize the callbacks
-    connect(&TWorkSpaceHandler::Current(), &TWorkSpaceHandler::addNewTreePage, this, &TSurface::onAddNewPage);
-    connect(&TWorkSpaceHandler::Current(), &TWorkSpaceHandler::addNewTreePopup, this, &TSurface::onAddNewPopup);
-    connect(&TWorkSpaceHandler::Current(), &TWorkSpaceHandler::windowToFront, this, &TSurface::onItemToFront);
-    TWorkSpaceHandler::Current().regMarkDirty(bind(&TSurface::onMarkDirty, this));
-    TWorkSpaceHandler::Current().regRequestDraw(bind(&TSurface::onRedrawRequest, this, std::placeholders::_1));
-    TWorkSpaceHandler::Current().regRequestDrawObject(bind(&TSurface::onRedrawObject, this, std::placeholders::_1, std::placeholders::_2, std::placeholders::_3));
+//    connect(&TWorkSpaceHandler::Current(), &TWorkSpaceHandler::addNewTreePage, this, &TSurface::onAddNewPage);
+//    connect(&TWorkSpaceHandler::Current(), &TWorkSpaceHandler::addNewTreePopup, this, &TSurface::onAddNewPopup);
+//    connect(&TWorkSpaceHandler::Current(), &TWorkSpaceHandler::windowToFront, this, &TSurface::onItemToFront);
+//    TWorkSpaceHandler::Current().regMarkDirty(bind(&TSurface::onMarkDirty, this));
+//    TWorkSpaceHandler::Current().regRequestDraw(bind(&TSurface::onRedrawRequest, this, std::placeholders::_1));
+//    TWorkSpaceHandler::Current().regRequestDrawObject(bind(&TSurface::onRedrawObject, this, std::placeholders::_1, std::placeholders::_2, std::placeholders::_3));
 
     connect(m_ui->splitter, &QSplitter::splitterMoved, this, &TSurface::onSplitterMoved);
     connect(m_ui->mdiArea, &QMdiArea::subWindowActivated, this, &TSurface::onSubWindowActivated);
+    connect(m_ui->treeWidgetStates, &QTreeWidget::itemCollapsed, this,&TSurface::onItemCollapsed);
+    connect(m_ui->treeWidgetStates, &QTreeWidget::itemExpanded, this,&TSurface::onItemExpanded);
 }
 
 TSurface::~TSurface()
@@ -173,6 +177,26 @@ TSurface::~TSurface()
 
     TFonts::releaseFontConfig();
     TFonts::reset();
+}
+
+void TSurface::init()
+{
+    DECL_TRACER("TSurface::init()");
+
+    TWorkSpaceHandler::Current(m_ui->treeViewPages,
+                               m_ui->tableWidgetGeneral,
+                               m_ui->tableWidgetProgramming,
+                               m_ui->treeWidgetStates,
+                               m_ui->tableWidgetEvents,
+                               this);
+
+    // Initialize the callbacks
+    connect(&TWorkSpaceHandler::Current(), &TWorkSpaceHandler::addNewTreePage, this, &TSurface::onAddNewPage);
+    connect(&TWorkSpaceHandler::Current(), &TWorkSpaceHandler::addNewTreePopup, this, &TSurface::onAddNewPopup);
+    connect(&TWorkSpaceHandler::Current(), &TWorkSpaceHandler::windowToFront, this, &TSurface::onItemToFront);
+    TWorkSpaceHandler::Current().regMarkDirty(bind(&TSurface::onMarkDirty, this));
+    TWorkSpaceHandler::Current().regRequestDraw(bind(&TSurface::onRedrawRequest, this, std::placeholders::_1));
+    TWorkSpaceHandler::Current().regRequestDrawObject(bind(&TSurface::onRedrawObject, this, std::placeholders::_1, std::placeholders::_2, std::placeholders::_3));
 }
 
 void TSurface::initToolbar()
@@ -588,6 +612,29 @@ int TSurface::getNextObjectNumber(QList<ObjHandler::TOBJECT_t>& objects)
 }
 
 //
+// States tree widget callbacks
+//
+void TSurface::onItemCollapsed(QTreeWidgetItem *item)
+{
+    DECL_TRACER("TSurface::onItemCollapsed(QTreeWidgetItem *item)");
+
+    QWidget *table = m_ui->treeWidgetStates->itemWidget(item, 0);
+
+    if (table)
+        TWorkSpaceHandler::Current().updateItemHeight(item, static_cast<QTableWidget *>(table));
+}
+
+void TSurface::onItemExpanded(QTreeWidgetItem *item)
+{
+    DECL_TRACER("TSurface::onItemExpaded(QTreeWidgetItem *item)");
+
+    QWidget *table = m_ui->treeWidgetStates->itemWidget(item, 0);
+
+    if (table)
+        TWorkSpaceHandler::Current().updateItemHeight(item, static_cast<QTableWidget *>(table));
+}
+
+//
 // Menu callback methods
 //
 void TSurface::onSplitterMoved(int pos, int index)
@@ -625,15 +672,7 @@ void TSurface::on_actionOpen_triggered()
             else if (mProjectChanged)
                 saveNormal();
 
-            m_ui->mdiArea->closeAllSubWindows();                                    // Close all subwindows
-            TWorkSpaceHandler::Current().clear();                                   // Reset the properties
-            TPageHandler::Current().reset();                                        // Remove the pages from memory
-            std::error_code ec;                                                     // Used to get the error code. This avoids the need of an exception.
-            fs::remove_all(mPathTemporary.toStdString(), ec);                       // Delete all temporary files and directories.
-            TConfMain::Current().reset();                                           // Reset the configuration settings
-            mProjectChanged = false;                                                // Mark the project as untached.
-            mHaveProject = false;
-            mIsSaved = false;
+            closeProject();
         }
         else
             return;
@@ -944,13 +983,7 @@ void TSurface::on_actionClose_triggered()
     if (!closeRequest())
         return;
 
-    m_ui->mdiArea->closeAllSubWindows();
-    TWorkSpaceHandler::Current().resetTree();
-    TConfMain::Current().reset();
-    TPageHandler::Current().reset();
-    mPathTemporary.clear();
-    mProjectChanged = false;
-    mHaveProject = false;
+    closeProject();
 }
 
 void TSurface::on_actionSave_triggered()
@@ -1724,7 +1757,7 @@ void TSurface::onItemToFront(int id)
         if (!w)
         {
             MSG_DEBUG("Have no active subwindow");
-            TWorkSpaceHandler::Current().clear();
+            TWorkSpaceHandler::Current().reset();
             return;
         }
         else
@@ -1734,7 +1767,7 @@ void TSurface::onItemToFront(int id)
             if (pageID <= 0 || !TPageHandler::Current().isVisible(pageID))
             {
                 MSG_DEBUG("Page " << pageID << " is not visible");
-                TWorkSpaceHandler::Current().clear();
+                TWorkSpaceHandler::Current().reset();
                 return;
             }
         }
@@ -1870,7 +1903,7 @@ void TSurface::onClickedPageTree(const TPageTree::WINTYPE_t wt, int num, const Q
                 m_ui->mdiArea->setActiveSubWindow(sw);
                 m_ui->mdiArea->closeActiveSubWindow();
                 TPageHandler::Current().setVisible(num, false);
-                TWorkSpaceHandler::Current().clear();
+                TWorkSpaceHandler::Current().reset();
                 break;
             }
         }
@@ -2816,4 +2849,21 @@ bool TSurface::saveNormal()
     mProjectChanged = false;
     mIsSaved = true;
     return true;
+}
+
+void TSurface::closeProject()
+{
+    DECL_TRACER("TSurface::close()");
+
+    m_ui->mdiArea->closeAllSubWindows();                // Close all subwindows
+    TWorkSpaceHandler::WshClear();                      // Reset the properties
+    TPageHandler::clear();                              // Remove the pages from memory
+    std::error_code ec;                                 // Used to get the error code. This avoids the need of an exception.
+    fs::remove_all(mPathTemporary.toStdString(), ec);   // Delete all temporary files and directories.
+    TConfMain::clear();                                 // Reset the configuration settings
+    TPalette::clear();                                  // Clear the loaded palettes
+    mProjectChanged = false;                            // Mark the project as untached.
+    mHaveProject = false;
+    mIsSaved = false;
+    init();                                             // Basic initialization
 }

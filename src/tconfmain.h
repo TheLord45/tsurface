@@ -223,6 +223,7 @@ class TConfMain
         ~TConfMain();
 
         static TConfMain& Current();
+        static void clear();
 
         void createNew(const QString& file, const QString& pname, const QString& project);
         void addPage(const QString& name, int num);
@@ -233,12 +234,12 @@ class TConfMain
         void deletePopup(const QString& name);
         bool readProject(const QString& path);
         void saveProject();
-        void reset();
         void removeDynamicImage(const QString& name);
         void removeDynamicData(const QString& name);
         bool isAMX() { return mAMX; }
         bool isG5() { return mG5; }
         bool isSubpage(int pageID);
+        void reset();
 
         // Setter
         void setDefaultPanelType(TPanelType::PANELTYPE_t pt) { mPanType = pt; }

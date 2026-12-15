@@ -222,6 +222,7 @@ class TPageHandler : public QObject
     public:
         explicit TPageHandler();
         static TPageHandler& Current();
+        static void clear();
 
         int createPage(TCanvasWidget *w, Page::PAGE_TYPE pt, const QString& name, int width, int height, int left=0, int top=0, Page::PAGE_t *rpage=nullptr);
         int createPage(TCanvasWidget *w, Page::PAGE_TYPE pt, const QString& name, const QRect& geom, Page::PAGE_t *rpage=nullptr);
