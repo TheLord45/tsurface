@@ -1,24 +1,5 @@
 <RCC>
     <qresource prefix="/">
-        <file>images/md-702.png</file>
-        <file>images/md-1002.png</file>
-        <file>images/mt-702.png</file>
-        <file>images/mt-1002.png</file>
-        <file>images/mt-2002.png</file>
-        <file>images/mxd-701.png</file>
-        <file>images/mxd-1001.png</file>
-        <file>images/mxd-1901-pan.png</file>
-        <file>images/mxd-2001-pan.png</file>
-        <file>images/mxr-1001.png</file>
-        <file>images/mxt-701.png</file>
-        <file>images/mxt-1001.png</file>
-        <file>images/mxt-1901-pan.png</file>
-        <file>images/mxt-2001-pan.png</file>
-        <file>images/varia-80.png</file>
-        <file>images/varia-100.png</file>
-        <file>images/varia-150.png</file>
-        <file>images/varia-sl50.png</file>
-        <file>images/varia-sl80.png</file>
         <file>images/tsurface_16.png</file>
         <file>images/tsurface_32.png</file>
         <file>images/tsurface_64.png</file>
@@ -29,7 +10,6 @@
         <file>images/play_screen.png</file>
         <file>images/search_screen.png</file>
         <file>images/statemanager.png</file>
-        <file>images/show_channels.xcf</file>
         <file>images/show_channels.png</file>
         <file>images/connected.svg</file>
         <file>images/disconnected.svg</file>
@@ -58,5 +38,29 @@
         <file>images/user-mowgli.svg</file>
         <file>images/pan-down.svg</file>
         <file>images/pan-down_white.svg</file>
+        <file>images/touch-panel.svg</file>
+        <file>images/AMX_Varia_80.jpg</file>
+        <file>images/AMX_Varia_100.jpg</file>
+        <file>images/AMX_Varia_150.jpg</file>
+        <file>images/AMX_Varia_SL50.jpg</file>
+        <file>images/AMX_Varia_SL80.jpg</file>
+        <file>images/CAB-1001PU.jpg</file>
+        <file>images/HPX-MP-702.jpg</file>
+        <file>images/HPX-MP-1002.jpg</file>
+        <file>images/MD-702.jpg</file>
+        <file>images/MD-1002.jpg</file>
+        <file>images/MD-2002.jpg</file>
+        <file>images/MT-702.jpg</file>
+        <file>images/MT-1002.jpg</file>
+        <file>images/MT-2002.jpg</file>
+        <file>images/XF-430D.jpg</file>
+        <file>images/XF-700D.jpg</file>
+        <file>images/XF-700T.jpg</file>
+        <file>images/XF-1000D.jpg</file>
+        <file>images/XF-1000T.jpg</file>
+        <file>images/XF-1900D.jpg</file>
+        <file>images/XF-1900T.jpg</file>
+        <file>images/XF-2000D.jpg</file>
+        <file>images/XF-2000T.jpg</file>
     </qresource>
 </RCC>

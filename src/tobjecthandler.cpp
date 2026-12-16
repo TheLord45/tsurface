@@ -219,6 +219,29 @@ ObjHandler::SR_T TObjectHandler::getSrCommon()
     return common;
 }
 
+QString TObjectHandler::getTypeName()
+{
+    DECL_TRACER("TObjectHandler::getTypeName()");
+
+    switch(mObject.type)
+    {
+        case NONE:                  return "NONE";
+        case GENERAL:               return "GEN";
+        case MULTISTATE_GENERAL:    return "MULTI_GEN";
+        case BARGRAPH:              return "BAR";
+        case MULTISTATE_BARGRAPH:   return "MULTI_BAR";
+        case JOYSTICK:              return "JOY";
+        case TEXT_INPUT:            return "TEXT";
+        case LISTVIEW:              return "LIST";
+        case COMPUTER_CONTROL:      return "COMP_CTRL";
+        case TAKE_NOTE:             return "TAKE_NOTE";
+        case SUBPAGE_VIEW:          return "SUB_VIEW";
+        case MAP:                   return "MAP";
+    }
+
+    return "NONE";
+}
+
 /**
  * @brief TObjectHandler::setSrToAllInstances
  * This method sets all values of the structure to all instances.

@@ -45,6 +45,7 @@ class TPropertiesProgramming : public QObject
         void setObject(int id);
         void setObjectType(ObjHandler::BUTTONTYPE btype, int index);
         bool isChanged() { return mChanged; }
+        void setNotChanged() { mChanged = false; }
         Page::PAGE_t *getActualPage() { return mPage; }
         void update();
 
@@ -77,7 +78,6 @@ class TPropertiesProgramming : public QObject
         virtual void saveChangedData(Page::PAGE_t *page, PROPERTIES_t prop=TBL_UNKNOWN) = 0;
         virtual void markChanged(const PROPERTIES_t prop=TBL_UNKNOWN) = 0;
         virtual void requestRedraw(Page::PAGE_t *page) = 0;
-        virtual Page::PAGE_t getCurrentPage() = 0;
 
     private:
         TElementWidgetCombo *makeObjectFeedback(const QString& name);

@@ -316,13 +316,7 @@ void TPropertiesProgramming::updateObject()
 void TPropertiesProgramming::clear()
 {
     DECL_TRACER("TPropertiesProgramming::clear()");
-/*
-    if (!mPage)
-        return;
 
-    if (mPage->pageID > 0 && mChanged)
-        saveChangedData(mPage, TBL_PROGRAM);
-*/
     mChanged = false;
     mPage = nullptr;
     mTable->clear();

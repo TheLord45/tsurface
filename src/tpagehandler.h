@@ -228,7 +228,7 @@ class TPageHandler : public QObject
         int createPage(TCanvasWidget *w, Page::PAGE_TYPE pt, const QString& name, const QRect& geom, Page::PAGE_t *rpage=nullptr);
         void reset();
         void setVisible(int number, bool visible);
-        Page::PAGE_t getCurrentPage(QMdiArea *area);
+        Page::PAGE_t *getCurrentPage(QMdiArea *area);
         bool bringToFront(int number);
         int getNextPageNumber() { mMaxPageNumber++; return mMaxPageNumber; }
         int getNextPopupNumber() { mMaxPopupNumber++; return mMaxPopupNumber; }

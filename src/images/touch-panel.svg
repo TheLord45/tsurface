@@ -1,0 +1,55 @@
+<svg xmlns="http://www.w3.org/2000/svg"
+     viewBox="0 0 256 256"
+     role="img"
+     aria-labelledby="title">
+  <title id="title">Touch panel</title>
+
+  <!-- Panel frame -->
+  <rect x="16" y="32" width="224" height="162" rx="16"
+        fill="#202020" stroke="#000000" stroke-width="6"/>
+
+  <!-- Header -->
+  <path d="M32 35h192a13 13 0 0 1 13 13v15H19V48a13 13 0 0 1 13-13z"
+        fill="#eeeeee"/>
+  <circle cx="36" cy="49" r="5" fill="#666666"/>
+  <rect x="93" y="46" width="70" height="6" rx="3" fill="#999999"/>
+  <circle cx="220" cy="49" r="5" fill="#666666"/>
+
+  <!-- Screen and side controls -->
+  <rect x="29" y="72" width="198" height="108" rx="7" fill="#171111"/>
+  <rect x="35" y="78" width="12" height="96" rx="4" fill="#ae1e26"/>
+  <rect x="54" y="80" width="30" height="24" rx="5" fill="#454545"/>
+  <rect x="91" y="80" width="30" height="24" rx="5" fill="#454545"/>
+  <rect x="128" y="80" width="30" height="24" rx="5" fill="#454545"/>
+  <rect x="54" y="111" width="30" height="24" rx="5" fill="#454545"/>
+  <rect x="91" y="111" width="30" height="24" rx="5" fill="#454545"/>
+  <rect x="54" y="142" width="30" height="24" rx="5" fill="#454545"/>
+  <rect x="91" y="142" width="30" height="24" rx="5" fill="#454545"/>
+
+  <!-- Touch indicator -->
+  <circle cx="157" cy="117" r="20" fill="none"
+          stroke="#a5c900" stroke-width="5"/>
+  <circle cx="157" cy="117" r="7" fill="#a5c900"/>
+
+  <!-- Hand -->
+  <path d="M151 195
+           l-21-20
+           q-5-5-1-10
+           q4-4 9 0
+           l13 10
+           v-57
+           q0-7 6-7
+           t6 7
+           v30
+           q4-6 10-3
+           l5 4
+           q4-3 9 1
+           l10 8
+           q5 4 4 13
+           l-4 27
+           q-1 6-7 8
+           h-26
+           q-6-1-9-6z"
+        fill="#ffffff" stroke="#000000"
+        stroke-width="5" stroke-linejoin="round"/>
+</svg>

@@ -45,12 +45,9 @@ TNewProjectDialog::TNewProjectDialog(QWidget *parent)
     mColorBackground = palette().color(QPalette::Base);
     mColorText = palette().color(QPalette::Text);
     ui->frameColorBackground->setStyleSheet("background-color: " + mColorBackground.name());
-    MSG_DEBUG("Backgroud color: \"background-color: " << mColorBackground.name().toStdString() << "\"");
     ui->frameColorText->setStyleSheet("background-color: " + mColorText.name());
-    MSG_DEBUG("Text color: \"background-color: " << mColorText.name().toStdString() << "\"");
     mFont = parent->font();
     mFont.setPointSize(mSize > 0 ? mSize : 10);
-    MSG_DEBUG("Current font: " << mFont.family().toStdString() << " (" << mSize << ")");
     QList<int> fSizes = QFontDatabase::pointSizes(mFont.family());
     QList<int>::Iterator iter;
     bool haveSize = false;
@@ -207,7 +204,7 @@ void TNewProjectDialog::on_comboBoxPanelTypes_currentIndexChanged(int index)
 
     MSG_DEBUG("Selected resolution: " << mResolution.width() << "x" << mResolution.height());
     image = ":images/" + image;
-    ui->labelPanelImage->setPixmap(QPixmap(image));
+    ui->labelPanelImage->setPixmap(QPixmap(image).scaledToHeight(128));
     QString descr = mPanelType->getDescription(mPanelName);
     ui->labelDescription->setText(descr);
 

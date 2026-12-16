@@ -250,7 +250,7 @@ void TPageHandler::setSnapToGrid(int number, bool state)
     page->snapToGrid = state;
 }
 
-PAGE_t TPageHandler::getCurrentPage(QMdiArea *area)
+PAGE_t *TPageHandler::getCurrentPage(QMdiArea *area)
 {
     DECL_TRACER("TPageHandler::getCurrentPage(QMdiArea *area)");
 
@@ -258,28 +258,28 @@ PAGE_t TPageHandler::getCurrentPage(QMdiArea *area)
         mMdiArea = area;
 
     if (!mMdiArea)
-        return PAGE_t();
+        return nullptr;
 
     QMdiSubWindow *subWin = mMdiArea->currentSubWindow();
 
     if (!subWin)
     {
         MSG_DEBUG("No open subwindow found");
-        return PAGE_t();
+        return nullptr;
     }
 
     int id = getObjectID(subWin->objectName(), "SubWindow_");
 
     if (id <= 0)
-        return PAGE_t();
+        return nullptr;
 
-    for (PAGE_t page : mPages)
+    for (int i = 0; i < mPages.size(); ++i)
     {
-        if (page.pageID == id)
-            return page;
+        if (mPages[i].pageID == id)
+            return &mPages[i];
     }
 
-    return PAGE_t();
+    return nullptr;
 }
 
 bool TPageHandler::bringToFront(int number)
@@ -1392,7 +1392,7 @@ void TPageHandler::parsePage(const QJsonObject& page)
     pg.srPage.bs = srPage.value("bs").toString();
     pg.srPage.mi = srPage.value("mi").toString();
     pg.srPage.cb = QColor::fromString(srPage.value("cb").toString("#ffa100"));
-    pg.srPage.ft = srPage.value("ft").toString();
+    pg.srPage.ft = srPage.value("ft").toString("solid");
     pg.srPage.cf = QColor::fromString(srPage.value("cf").toString(TConfMain::Current().getColorBackground().name(QColor::HexArgb)));
     pg.srPage.ct = QColor::fromString(srPage.value("ct").toString(TConfMain::Current().getColorText().name(QColor::HexArgb)));
     pg.srPage.ec = QColor::fromString(srPage.value("ec").toString("#ff808080"));
@@ -1439,8 +1439,8 @@ void TPageHandler::parsePage(const QJsonObject& page)
     pg.srPage.jt = static_cast<ObjHandler::ORIENTATION>(srPage.value("jt").toInt(ObjHandler::ORI_CENTER_MIDDLE));
     pg.srPage.tx = srPage.value("tx").toInt(0);
     pg.srPage.ty = srPage.value("ty").toInt(0);
-    pg.srPage.ff = srPage.value("ff").toString();
-    pg.srPage.fs = srPage.value("fs").toInt(0);
+    pg.srPage.ff = srPage.value("ff").toString(TConfMain::Current().getFontFile());
+    pg.srPage.fs = srPage.value("fs").toInt(TConfMain::Current().getFontBaseSize());
     pg.srPage.ww = srPage.value("ww").toInt(0);
     pg.srPage.et = srPage.value("et").toInt(0);
     pg.srPage.oo = srPage.value("oo").toInt(255);
@@ -1701,8 +1701,8 @@ void TPageHandler::parseObjects(PAGE_t *page, const QJsonArray& obj)
             s.jt = static_cast<ObjHandler::ORIENTATION>(jsr.value("jt").toInt(ObjHandler::ORIENTATION::ORI_CENTER_MIDDLE));
             s.tx = jsr.value("tx").toInt(0);
             s.ty = jsr.value("ty").toInt(0);
-            s.ff = jsr.value("ff").toString("Sans Serif");
-            s.fs = jsr.value("fs").toInt(10);
+            s.ff = jsr.value("ff").toString(TConfMain::Current().getFontFile());
+            s.fs = jsr.value("fs").toInt(TConfMain::Current().getFontBaseSize());
 
             if (s.fs <= 0)
                 s.fs = 10;
@@ -1945,7 +1945,6 @@ void TPageHandler::parseSR(ObjHandler::TOBJECT_t *object, const QDomElement &sr)
     {
         lsr.ff = sr.firstChildElement("ff").text();
         TFonts::addFontFamily(lsr.ff);
-//        lsr.ff = TFonts::getFontNameFromFile(sr.firstChildElement("ff").text());
     }
     else
         lsr.ff = TFonts::getFontName(TConfMain::Current().getFontBase().family());

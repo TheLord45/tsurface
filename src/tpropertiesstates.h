@@ -57,6 +57,7 @@ class TPropertiesStates : public QObject
         void setObjectType(ObjHandler::BUTTONTYPE btype, int index);
         void setState(STATE_TYPE stype);
         bool isChanged() { return mChanged; }
+        void setNotChanged() { mChanged = false; }
         void update();
         void updateItemHeight(QTreeWidgetItem *item, QTableWidget *table);
 
@@ -66,7 +67,6 @@ class TPropertiesStates : public QObject
         virtual void markChanged(const PROPERTIES_t prop=TBL_UNKNOWN) = 0;
         virtual void requestRedraw(Page::PAGE_t *page) = 0;
         virtual void requestRedrawObject(const ObjHandler::TOBJECT_t& object, int pageID, int instance=0) = 0;
-        virtual Page::PAGE_t getCurrentPage() = 0;
 
         // Other methods
         void setParent(QWidget *widget) { mParent = widget; }

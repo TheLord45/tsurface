@@ -241,9 +241,6 @@ void TPropertiesStates::clear()
 {
     DECL_TRACER("TPropertiesStates::clear()");
 
-//    if (mPage && mPage->pageID > 0 && mChanged)
-//        saveChangedData(mPage, TBL_STATES);
-
     mChanged = false;
     mPage = nullptr;
     mTreeWidget->clear();

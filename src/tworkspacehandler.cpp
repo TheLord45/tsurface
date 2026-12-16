@@ -99,10 +99,21 @@ bool TWorkSpaceHandler::isChanged()
 {
     DECL_TRACER("TWorkSpaceHandler::isChanged()");
 
-    if (TPropertiesGeneral::isChanged() || TPropertiesProgramming::isChanged() || TPropertiesStates::isChanged())
+    if (TPropertiesGeneral::isChanged() || TPropertiesProgramming::isChanged() ||
+        TPropertiesStates::isChanged() || TPropertiesEvents::isChanged())
         return true;
 
     return false;
+}
+
+void TWorkSpaceHandler::resetChanged()
+{
+    DECL_TRACER("TWorkSpaceHandler::resetChanged()");
+
+    TPropertiesGeneral::setNotChanged();
+    TPropertiesProgramming::setNotChanged();
+    TPropertiesStates::setNotChanged();
+    TPropertiesEvents::setNotChanged();
 }
 
 void TWorkSpaceHandler::setStateType(STATE_TYPE state)
@@ -438,13 +449,6 @@ ObjHandler::TOBJECT_t TWorkSpaceHandler::getActualObject(const Page::PAGE_t& pag
     }
 
     return ObjHandler::TOBJECT_t();
-}
-
-Page::PAGE_t TWorkSpaceHandler::getCurrentPage()
-{
-    DECL_TRACER("TWorkSpaceHandler::getCurrentPage()");
-
-    return TPageHandler::Current().getCurrentPage(nullptr);
 }
 
 void TWorkSpaceHandler::requestRedraw(Page::PAGE_t *page)

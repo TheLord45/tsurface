@@ -48,6 +48,7 @@
 #include "tgraphics.h"
 #include "tfonts.h"
 #include "tfsfreader.h"
+#include "tpageelements.h"
 #include "tconfig.h"
 #include "terror.h"
 #include "tmisc.h"
@@ -125,14 +126,7 @@ TSurface::TSurface(QWidget *parent)
     m_ui->mdiArea->setStyleSheet(QString("QMdiSubWindow{selection-background-color: %1;}").arg(TConfig::Current().getGutterColor().name()));
 
     init();
-/*
-    TWorkSpaceHandler::Current(m_ui->treeViewPages,
-                               m_ui->tableWidgetGeneral,
-                               m_ui->tableWidgetProgramming,
-                               m_ui->treeWidgetStates,
-                               m_ui->tableWidgetEvents,
-                               this);
-*/
+
     int splitt = TConfig::Current().getSplitterPosition();
     MSG_DEBUG("Setting Splitter to " << splitt)
     QList<int> splittSize = { splitt, (TConfig::Current().getLastPosition().width() - splitt) };
@@ -152,13 +146,6 @@ TSurface::TSurface(QWidget *parent)
     // Add symbols to the toolbar
     initToolbar();
     // Initialize the callbacks
-//    connect(&TWorkSpaceHandler::Current(), &TWorkSpaceHandler::addNewTreePage, this, &TSurface::onAddNewPage);
-//    connect(&TWorkSpaceHandler::Current(), &TWorkSpaceHandler::addNewTreePopup, this, &TSurface::onAddNewPopup);
-//    connect(&TWorkSpaceHandler::Current(), &TWorkSpaceHandler::windowToFront, this, &TSurface::onItemToFront);
-//    TWorkSpaceHandler::Current().regMarkDirty(bind(&TSurface::onMarkDirty, this));
-//    TWorkSpaceHandler::Current().regRequestDraw(bind(&TSurface::onRedrawRequest, this, std::placeholders::_1));
-//    TWorkSpaceHandler::Current().regRequestDrawObject(bind(&TSurface::onRedrawObject, this, std::placeholders::_1, std::placeholders::_2, std::placeholders::_3));
-
     connect(m_ui->splitter, &QSplitter::splitterMoved, this, &TSurface::onSplitterMoved);
     connect(m_ui->mdiArea, &QMdiArea::subWindowActivated, this, &TSurface::onSubWindowActivated);
     connect(m_ui->treeWidgetStates, &QTreeWidget::itemCollapsed, this,&TSurface::onItemCollapsed);
@@ -177,11 +164,17 @@ TSurface::~TSurface()
 
     TFonts::releaseFontConfig();
     TFonts::reset();
+
+    if (mPageElements)
+        delete mPageElements;
 }
 
 void TSurface::init()
 {
     DECL_TRACER("TSurface::init()");
+
+    if (m_ui->treeViewPages->model())
+        m_ui->treeViewPages->setModel(nullptr);
 
     TWorkSpaceHandler::Current(m_ui->treeViewPages,
                                m_ui->tableWidgetGeneral,
@@ -189,6 +182,9 @@ void TSurface::init()
                                m_ui->treeWidgetStates,
                                m_ui->tableWidgetEvents,
                                this);
+
+    if (!mPageElements)
+        mPageElements = new TPageElements(m_ui->comboBoxElement);
 
     // Initialize the callbacks
     connect(&TWorkSpaceHandler::Current(), &TWorkSpaceHandler::addNewTreePage, this, &TSurface::onAddNewPage);
@@ -275,7 +271,7 @@ void TSurface::drawBackgroundColor(const Page::PAGE_t& page)
         gradients = { Qt::gray, Qt::white };
     }
 
-    if (page.srPage.ft == "solid")
+    if (page.srPage.ft.isEmpty() || page.srPage.ft == "solid")
     {
         page.baseObject.widget->setSolidColor(page.srPage.cf);
         return;
@@ -495,6 +491,13 @@ void TSurface::addObject(int id, QPoint pt)
     TWorkSpaceHandler::Current().setAllProperties(page, STATE_BUTTON, index);
     // Draw the new object
     onRedrawObject(object, page->pageID);
+
+    if (mPageElements)
+    {
+        mPageElements->update();
+        mPageElements->setActive(btNumber);
+    }
+
     mProjectChanged = true;
 }
 
@@ -611,6 +614,13 @@ int TSurface::getNextObjectNumber(QList<ObjHandler::TOBJECT_t>& objects)
     return btNumber + 1;
 }
 
+QMdiArea *TSurface::onRequestMdiArea()
+{
+    DECL_TRACER("TSurface::onRequestMdiArea()");
+
+    return m_ui->mdiArea;
+}
+
 //
 // States tree widget callbacks
 //
@@ -632,6 +642,31 @@ void TSurface::onItemExpanded(QTreeWidgetItem *item)
 
     if (table)
         TWorkSpaceHandler::Current().updateItemHeight(item, static_cast<QTableWidget *>(table));
+}
+
+//
+// GUI callbacks
+//
+void TSurface::on_comboBoxElement_currentIndexChanged(int index)
+{
+    DECL_TRACER("TSurface::on_comboBoxElement_currentIndexChanged(int index)");
+
+    if (index < 0)
+        return;
+
+    int bi = m_ui->comboBoxElement->itemData(index).toInt();
+    Page::PAGE_t *page = TPageHandler::Current().getCurrentPage(m_ui->mdiArea);
+
+    if (page && page->baseObject.widget)
+    {
+        TResizableWidget *rw = page->baseObject.widget->getWidget(bi);
+        const QSignalBlocker comboBox(m_ui->comboBoxElement);
+
+        if (index == 0)
+            page->baseObject.widget->clearSelection();
+        else if (rw)
+            page->baseObject.widget->selectOnly(rw);
+    }
 }
 
 //
@@ -1171,12 +1206,12 @@ void TSurface::on_actionDelete_triggered()
 {
     DECL_TRACER("TSurface::on_actionDelete_triggered()");
 
-    Page::PAGE_t page = TPageHandler::Current().getCurrentPage(m_ui->mdiArea);
+    Page::PAGE_t *page = TPageHandler::Current().getCurrentPage(m_ui->mdiArea);
 
-    if (page.pageID <= 0)
+    if (!page || page->pageID <= 0)
         return;
 
-    TCanvasWidget *cwidget = TPageHandler::Current().getWidget(page.pageID);
+    TCanvasWidget *cwidget = TPageHandler::Current().getWidget(page->pageID);
 
     if (!cwidget)
         return;
@@ -1193,7 +1228,7 @@ void TSurface::on_actionDelete_triggered()
     for (iter = list.begin(); iter != list.end(); ++iter)
     {
         TResizableWidget *w = *iter;
-        TPageHandler::Current().removeObject(page.pageID, w->getId());
+        TPageHandler::Current().removeObject(page->pageID, w->getId());
     }
 
     cwidget->removeSelected();
@@ -1779,6 +1814,9 @@ void TSurface::onItemToFront(int id)
         TWorkSpaceHandler::Current().setPage(pageID);
     else if (pageID < 1000)
         TWorkSpaceHandler::Current().setPopup(pageID);
+
+    if (mPageElements)
+        mPageElements->setPage(TPageHandler::Current().getPage(pageID));
 }
 
 void TSurface::onMarkDirty()
@@ -1826,13 +1864,13 @@ void TSurface::onActionShowHideGrid(bool checked)
     if (!mFromExtern)
         m_ui->actionShow_Grid->setChecked(checked);
 
-    Page::PAGE_t page = TPageHandler::Current().getCurrentPage(m_ui->mdiArea);
+    Page::PAGE_t *page = TPageHandler::Current().getCurrentPage(m_ui->mdiArea);
 
-    if (page.pageID <= 0)
+    if (!page || page->pageID <= 0)
         return;
 
-    page.baseObject.widget->setShowGrid(checked);
-    TPageHandler::Current().setGridVisible(page.pageID, checked);
+    page->baseObject.widget->setShowGrid(checked);
+    TPageHandler::Current().setGridVisible(page->pageID, checked);
 
     if (mActionShowHideGrid->isChecked() != checked)
     {
@@ -1852,14 +1890,14 @@ void TSurface::onActionSnapToGrid(bool checked)
     if (!mFromExtern)
         m_ui->actionSnap_To_Grid->setChecked(checked);
 
-    Page::PAGE_t page = TPageHandler::Current().getCurrentPage(m_ui->mdiArea);
+    Page::PAGE_t *page = TPageHandler::Current().getCurrentPage(m_ui->mdiArea);
 
-    if (page.pageID <= 0)
+    if (!page || page->pageID <= 0)
         return;
 
-    page.baseObject.widget->setSnapEnabled(checked);
-    applyGridToChildren(page.baseObject.widget);
-    TPageHandler::Current().setSnapToGrid(page.pageID, checked);
+    page->baseObject.widget->setSnapEnabled(checked);
+    applyGridToChildren(page->baseObject.widget);
+    TPageHandler::Current().setSnapToGrid(page->pageID, checked);
 
     if (mActionSnapToGrid->isChecked() != checked)
     {
@@ -1891,6 +1929,7 @@ void TSurface::onClickedPageTree(const TPageTree::WINTYPE_t wt, int num, const Q
     if (widget && visible)          // If the window is visible, hide it.
     {
         MSG_DEBUG("Window is visible. Closing it ...");
+        m_ui->comboBoxElement->clear();
         QList<QMdiSubWindow *> swList = m_ui->mdiArea->subWindowList();
         QList<QMdiSubWindow *>::Iterator iter;
 
@@ -1955,6 +1994,9 @@ void TSurface::onClickedPageTree(const TPageTree::WINTYPE_t wt, int num, const Q
         // Draw all objects
         TWorkSpaceHandler::Current().setAllProperties(pg, STATE_UNKNOWN);
         onRedrawRequest(pg);                                                    // Draw the components of the page
+
+        if (mPageElements)
+            mPageElements->setPage(pg);
     }
 }
 
@@ -1964,12 +2006,12 @@ void TSurface::onFailedClickAt(const QPoint& pt)
 
     if (mSelectedTool == TOOL_DRAW)
     {
-        Page::PAGE_t page = TPageHandler::Current().getCurrentPage(m_ui->mdiArea);
+        Page::PAGE_t *page = TPageHandler::Current().getCurrentPage(m_ui->mdiArea);
 
-        if (page.pageID <= 0)
+        if (!page || page->pageID <= 0)
             return;
 
-        addObject(page.pageID, pt);
+        addObject(page->pageID, pt);
     }
 }
 
@@ -2000,6 +2042,9 @@ void TSurface::onObjectSelectChanged(TResizableWidget *w, bool selected)
 
         TWorkSpaceHandler::Current().setActualObject(object, TPageHandler::Current().getObjectIndex(*page, buttonIndex));
         m_ui->actionDelete->setEnabled(true);
+
+        if (mPageElements)
+            mPageElements->setActive(buttonIndex);
     }
     else
     {
@@ -2012,6 +2057,9 @@ void TSurface::onObjectSelectChanged(TResizableWidget *w, bool selected)
             {
                 TWorkSpaceHandler::Current().setAllProperties(page, STATE_UNKNOWN);    // Set properties for a page/popup
                 m_ui->actionDelete->setDisabled(true);
+
+                if (mPageElements)
+                    mPageElements->setActive(0);
             }
             else
             {
@@ -2026,6 +2074,9 @@ void TSurface::onObjectSelectChanged(TResizableWidget *w, bool selected)
                 // Here we have a valid object. We set the properties to reflect this.
                 TWorkSpaceHandler::Current().setActualObject(object, TPageHandler::Current().getObjectIndex(*page, buttonIndex));
                 m_ui->actionDelete->setEnabled(true);
+
+                if (mPageElements)
+                    mPageElements->setActive(buttonIndex);
             }
         }
     }
@@ -2066,6 +2117,10 @@ void TSurface::onObjectMoved(TResizableWidget *w, QPoint pt)
     }
 
     TWorkSpaceHandler::Current().setActualObject(object, index);
+
+
+    if (mPageElements)
+        mPageElements->setActive(object->getButtonIndex());
 
     if (change)
         mProjectChanged = true;
@@ -2292,6 +2347,9 @@ void TSurface::onSubWindowActivated(QMdiSubWindow *window)
         TWorkSpaceHandler::Current().setPopup(id, false, page);    // Show properties for popup/subpage
 
     TWorkSpaceHandler::Current().setFocus(page->pageID);            // Set the focus on the active page/popup in the tree view
+
+    if (mPageElements)
+        mPageElements->setPage(page);
     // Check for a selected object. If there is
     // one and only one, it is the actual one.
     // If there are more than one selected the page data should
@@ -2304,6 +2362,9 @@ void TSurface::onSubWindowActivated(QMdiSubWindow *window)
         {
             TObjectHandler *obj = TPageHandler::Current().getObjectHandler(page->pageID, rw->getId());
             TWorkSpaceHandler::Current().setActualObject(obj);
+
+            if (mPageElements)
+                mPageElements->setActive(obj->getButtonIndex());
         }
     }
 }
@@ -2445,12 +2506,12 @@ void TSurface::keyPressEvent(QKeyEvent *event)
 
     if (event->key() == Qt::Key_Delete)     // Delete all selected objects if key Delete is pressed
     {
-        Page::PAGE_t page = TPageHandler::Current().getCurrentPage(m_ui->mdiArea);
+        Page::PAGE_t *page = TPageHandler::Current().getCurrentPage(m_ui->mdiArea);
 
-        if (page.pageID <= 0 || !page.baseObject.widget)
+        if (!page || page->pageID <= 0 || !page->baseObject.widget)
             return;
 
-        page.baseObject.widget->removeSelected();
+        page->baseObject.widget->removeSelected();
         event->accept();
     }
 }
@@ -2822,6 +2883,7 @@ bool TSurface::saveAs()
 
     mProjectChanged = false;
     mIsSaved = true;
+    TWorkSpaceHandler::Current().resetChanged();
     return true;
 }
 
@@ -2848,6 +2910,7 @@ bool TSurface::saveNormal()
 
     mProjectChanged = false;
     mIsSaved = true;
+    TWorkSpaceHandler::Current().resetChanged();
     return true;
 }
 

@@ -38,6 +38,8 @@ class TPropertiesEvents : public QObject
         void setPage(Page::PAGE_t *page, int oIndex=-1);
         void setObjectIndex(int index);
         void setState(STATE_TYPE st) { mSType = st; }
+        bool isChanged() { return mChanged; }
+        void setNotChanged() { mChanged = false; }
         void reset();
         void update();
 

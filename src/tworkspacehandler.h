@@ -54,6 +54,7 @@ class TWorkSpaceHandler
         void setWorkspacePagesWidget(QTreeView *tree);
         void setPropertiesGeneralWidget(QTableWidget *widget);
         bool isChanged();
+        void resetChanged();
         Page::PAGE_t *getActualPage() { return TPropertiesGeneral::getActualPage(); }
         void setStateType(STATE_TYPE st);
         void setObjectGeometry(int pageID, int bi, const QRect& geom);
@@ -82,7 +83,6 @@ class TWorkSpaceHandler
         void saveChangedData(Page::PAGE_t *page, PROPERTIES_t prop) override;
         void markChanged(const PROPERTIES_t prop=TBL_UNKNOWN) override;
         ObjHandler::TOBJECT_t getActualObject(const Page::PAGE_t& page) override;
-        Page::PAGE_t getCurrentPage() override;
         void requestRedraw(Page::PAGE_t *page) override;
         void requestRedrawObject(const ObjHandler::TOBJECT_t& object, int pageID, int instance=0) override;
         void setPosition(const QRect& rect, Page::PAGE_t page, int idx, STATE_TYPE stype) override;

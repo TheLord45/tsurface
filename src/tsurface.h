@@ -33,6 +33,7 @@ class TResizableWidget;
 class QMdiSubWindow;
 class QTreeWidgetItem;
 class QTableWidget;
+class TPageElements;
 
 class winCloseEater : public QObject
 {
@@ -85,8 +86,11 @@ class TSurface : public QMainWindow
         // Tree widget for states
         void onItemCollapsed(QTreeWidgetItem *item);
         void onItemExpanded(QTreeWidgetItem *item);
+        QMdiArea *onRequestMdiArea();
 
     private slots:
+        // GUI
+        void on_comboBoxElement_currentIndexChanged(int index);
         // Menu: File
         void on_actionOpen_triggered();
         void on_actionNew_triggered();
@@ -296,6 +300,7 @@ class TSurface : public QMainWindow
         QString mPathTemporary;         // The temporary path were all files are plain
         TOOL mSelectedTool{TOOL_NONE};
         QMdiSubWindow *mActSelectedWindow{nullptr};
+        TPageElements *mPageElements{nullptr};
 };
 
 #endif // TSURFACE_H

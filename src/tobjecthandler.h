@@ -547,6 +547,7 @@ class TObjectHandler
         void setZOrder(int zo) { mObject.zo = zo; }
         void setObjectType(ObjHandler::BUTTONTYPE btype) { mObject.type = btype; }
         ObjHandler::BUTTONTYPE getType() { return mObject.type; }
+        QString getTypeName();
         void setObject(TCanvasWidget *w) { mObject.baseObject.widget = w; }
         void setObject(const ObjHandler::TOBJECT_t& object) { mObject = object; }
         void setSrToAllInstances(const ObjHandler::SR_T& sr);

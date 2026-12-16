@@ -106,6 +106,7 @@ void TCanvasWidget::setSolidColor(const QColor& color)
 {
     DECL_TRACER("TCanvasWidget::setSolidColor(const QColor& color)");
 
+    MSG_DEBUG("Setting background to solid color " << color.name(QColor::HexArgb).toStdString());
     mSolidColor = color;
     mGradient = GRAD_NONE;
     update();

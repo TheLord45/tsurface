@@ -47,6 +47,7 @@ class TPropertiesGeneral : public QObject
         void setGeneralPage(Page::PAGE_t *page, STATE_TYPE stype, int objid=-1);
         void setGeneralObjectID(int index);
         bool isChanged() { return mChanged; }
+        void setNotChanged() { mChanged = false; }
         Page::PAGE_t *getActualPage() { return mPage; }
         int getActObjectIndex() { return mActObjectID; }
         ObjHandler::TOBJECT_t& getActObject() { return mActObject; }
@@ -61,7 +62,6 @@ class TPropertiesGeneral : public QObject
         virtual void markChanged(const PROPERTIES_t prop=TBL_UNKNOWN) = 0;
         virtual void requestRedraw(Page::PAGE_t *page) = 0;
         virtual ObjHandler::TOBJECT_t getActualObject(const Page::PAGE_t& page) = 0;
-        virtual Page::PAGE_t getCurrentPage() = 0;
         virtual void setPosition(const QRect& rect, Page::PAGE_t page, int idx, STATE_TYPE stype) = 0;
         virtual void pageTypeChanged(Page::PAGE_TYPE ptype, int pageID) = 0;
         virtual void objectTypeChanged(ObjHandler::BUTTONTYPE btype, int index) = 0;

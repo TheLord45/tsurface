@@ -246,6 +246,8 @@ qt_add_executable(tsurface
     expand.h
     tscramble.cpp
     tscramble.h
+    tpageelements.cpp
+    tpageelements.h
     tsurface.qrc
     borders.qrc
     sliders.qrc
