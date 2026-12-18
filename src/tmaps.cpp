@@ -369,6 +369,89 @@ MAP_DDSM_T TMaps::getListviewByNumbers(int bt, int page)
     return MAP_DDSM_T();
 }
 
+MAP_DRGM_T TMaps::getAssociatedSource(const QString &group, int pageID, int bi)
+{
+    DECL_TRACER("TMaps::getAssociatedSource(const QString &group, int pageID, int bi)");
+
+    vector<MAP_DRGM_T>::iterator iter;
+
+    for (iter = mMap.map_drgm.begin(); iter != mMap.map_drgm.end(); ++iter)
+    {
+        if (iter->dgn == group && iter->pg == pageID && iter->bt == bi)
+            return *iter;
+    }
+
+    return MAP_DRGM_T();
+}
+
+void TMaps::setAssociatedSource(const QString &group, int pageID, int bi)
+{
+    DECL_TRACER("TMaps::setAssociatedSource(const QString & group, int pageID, int bi)");
+
+    // Make sure the entry doesn't already exist.
+    MAP_DRGM_T drgm = getAssociatedSource(group, pageID, bi);
+
+    if (drgm.dgid > 0)
+        return;
+
+    drgm.dgid = countAssociatedGroup(group) + 1;
+    drgm.pg = pageID;
+    drgm.bt = bi;
+
+    TObjectHandler *obj = TPageHandler::Current().getObjectHandler(pageID, bi);
+
+    if (!obj)
+    {
+        MSG_WARNING("Button " << bi << " on page " << pageID << " not found!");
+        return;
+    }
+
+    drgm.bn = obj->getButtonName();
+
+    Page::PAGE_t *page = TPageHandler::Current().getPage(pageID);
+
+    if (!page)
+    {
+        MSG_WARNING("Page " << pageID << " not found!");
+        return;
+    }
+
+    drgm.pn = page->name;
+    mMap.map_drgm.push_back(drgm);
+}
+
+QList<MAP_DRGM_T> TMaps::getAllAssociatedSources(const QString & group)
+{
+    DECL_TRACER("TMaps::getAllAssociatedSources(const QString & group)");
+
+    QList<MAP_DRGM_T> list;
+    vector<MAP_DRGM_T>::iterator iter;
+
+    for (iter = mMap.map_drgm.begin(); iter != mMap.map_drgm.end(); ++iter)
+    {
+        if (iter->dgn == group)
+            list.append(*iter);
+    }
+
+    return list;
+}
+
+int TMaps::countAssociatedGroup(const QString &group)
+{
+    DECL_TRACER("TMaps::countAssociatedGroup(const QString &group)");
+
+    int cnt = 0;
+    vector<MAP_DRGM_T>::iterator iter;
+
+    for (iter = mMap.map_drgm.begin(); iter != mMap.map_drgm.end(); ++iter)
+    {
+        if (iter->dgn == group)
+            cnt++;
+    }
+
+    return cnt;
+}
+
 MAP_T TMaps::getButtonByNumber(int num, int page)
 {
     DECL_TRACER("TMaps::getButtonByNumber(int num)");
@@ -524,6 +607,35 @@ bool TMaps::readMaps(const QString& path, const QString& file)
     // TODO: Add system resources
 
     // TODO: Add evpf data
+
+    // Drag/Drop targets
+    QJsonArray drtm = root.value("drtm").toArray();
+
+    for (int i = 0; i < drtm.count(); ++i)
+    {
+        QJsonObject me = drtm[i].toObject();
+        MAP_DRTM_T m;
+        m.pg = me.value("pg").toInt(0);
+        m.bt = me.value("bt").toInt(0);
+        m.pn = me.value("pn").toString();
+        m.bn = me.value("bn").toString();
+        mMap.map_drtm.push_back(m);
+    }
+
+    QJsonArray drgm = root.value("drgm").toArray();
+
+    for (int i = 0; i < drgm.count(); ++i)
+    {
+        QJsonObject me = drgm[i].toObject();
+        MAP_DRGM_T m;
+        m.dgid = me.value("dgid").toInt(0);
+        m.dgn = me.value("dgn").toString();
+        m.pg = me.value("pg").toInt(0);
+        m.bt = me.value("bt").toInt(0);
+        m.pn = me.value("pn").toString();
+        m.bn = me.value("bn").toString();
+        mMap.map_drgm.push_back(m);
+    }
 
     mInitialized = true;
     return true;

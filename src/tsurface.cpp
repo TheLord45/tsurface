@@ -42,6 +42,7 @@
 #include "tpreferencesdialog.h"
 #include "tsubpagesetdialog.h"
 #include "tpalettedialog.h"
+#include "tdroptargetdialog.h"
 #include "tpalette.h"
 #include "tdrawimage.h"
 #include "tdrawtext.h"
@@ -1306,7 +1307,14 @@ void TSurface::on_actionEdit_Sub_Page_Sets_triggered()
 
 void TSurface::on_actionEdit_Drop_Target_Groups_triggered()
 {
+    DECL_TRACER("TSurface::on_actionEdit_Drop_Target_Groups_triggered()");
 
+    TDropTargetDialog ddialog(this);
+
+    if (ddialog.exec() == QDialog::Rejected)
+        return;
+
+    // TODO: Add code to take over the changes.
 }
 
 void TSurface::on_actionResource_Manager_triggered()
@@ -2707,7 +2715,7 @@ void TSurface::initMenuHaveProject()
     m_ui->actionAdd_popup_page->setEnabled(true);
     // m_ui->actionAdd_Application_Window->setEnabled(true);
     m_ui->actionEdit_Sub_Page_Sets->setEnabled(true);
-    // m_ui->actionEdit_Drop_Target_Groups->setEnabled(true);
+    m_ui->actionEdit_Drop_Target_Groups->setEnabled(true);
     m_ui->actionResource_Manager->setEnabled(true);
     // Menu: Page
     m_ui->actionShow_Popup_Page->setEnabled(true);

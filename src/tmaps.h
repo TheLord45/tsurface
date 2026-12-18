@@ -76,6 +76,7 @@ namespace Maps
         int ai{0};
     }MAP_EVPF_T;
 
+    // List view objects
     typedef struct MAP_DDSM_T
     {
         QString ddmt;       // (lv) ...
@@ -84,6 +85,26 @@ namespace Maps
         QString dds;        // Name of dynamic listview source
         QString ddmn;       // Internal unique name of listview
     }MAP_DDSM_T;
+
+    // Holds the object who may be drop targets
+    typedef struct MAP_DRTM_T
+    {
+        int pg{0};          // page number
+        int bt{0};          // button number
+        QString pn;         // page name
+        QString bn;         // button name
+    }MAP_DRTM_T;
+
+    // Holds the drop/target members of the drop/target group(s)
+    typedef struct MAP_DRGM_T
+    {
+        int dgid{0};        // group number
+        QString dgn;        // name of the group
+        int pg{0};          // number of the page
+        int bt{0};          // number of the button
+        QString pn;         // page name
+        QString bn;         // button name
+    }MAP_DRGM_T;
 
     typedef struct MAPS_T
     {
@@ -96,6 +117,8 @@ namespace Maps
         std::vector<MAP_PM_T> map_pm;       // Button -> text
         std::vector<MAP_EVPF_T> map_evpf;   // Only G5
         std::vector<MAP_DDSM_T> map_ddsm;   // G5: Listview
+        std::vector<MAP_DRTM_T> map_drtm;   // G5: Drop target button
+        std::vector<MAP_DRGM_T> map_drgm;   // G5: Drag buttons with group
     }MAPS_T;
 };
 
@@ -121,6 +144,9 @@ class TMaps
         void setPathTemporary(const QString& path) { mPathTemporary = path; }
         Maps::MAP_DDSM_T getListviewByName(const QString& name);
         Maps::MAP_DDSM_T getListviewByNumbers(int bt, int page);
+        Maps::MAP_DRGM_T getAssociatedSource(const QString &group, int pageID, int bi);
+        void setAssociatedSource(const QString &group, int pageID, int bi);
+        QList<Maps::MAP_DRGM_T> getAllAssociatedSources(const QString &group);
 
         bool readMaps(const QString& path, const QString& file);
         bool writeMaps(const QString& path, const QString& file);
@@ -130,6 +156,7 @@ class TMaps
         bool buttonExist(Maps::MAP_TYPE type, int port, int channel, int pgnum, int *btIndex=nullptr);
         void parseMeElement(const QDomElement &me, const QString& sectionName);
         void parseSection(const QDomElement &root, const QString &sectionName);
+        int countAssociatedGroup(const QString &group);
 
     private:
         static TMaps *mCurrent;

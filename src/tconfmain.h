@@ -111,12 +111,6 @@ namespace ConfigMain
         QList<SUBPAGEITEMS_t> items;
     }SUBPAGESET_t;
 
-    typedef struct DROPGROUP_t
-    {
-        int id{0};
-        QString name;
-    }DROPGROUP_t;
-
     typedef struct MAPLIST_t
     {
         int id{0};
@@ -197,6 +191,24 @@ namespace ConfigMain
         int paletteID{0};
     }PALETTELIST_t;
 
+    typedef struct DGITEMS_t    // drop goup items
+    {
+            int index{0};       // index number
+            int pgID{0};        // page ID
+            QString pgName;     // name of page
+            int btnID{0};       // button ID
+            QString btnName;    // name of button
+            int port{0};        // port number of button
+            int code{0};        // channel number of button
+    }DGITEMS_t;
+
+    typedef struct DROPGROUPS_t
+    {
+        int id{0};                  // ID of drop group
+        QString name;               // name of drop group
+        QList<DGITEMS_t> dgItems;   // All items (buttons) ordered to the group
+    }DROPGROUPS_t;
+
     typedef struct CONFMAIN_t
     {
         int fileVersion{1};
@@ -207,10 +219,10 @@ namespace ConfigMain
         QList<PAGEENTRY_t> pageList;
         QList<PAGEENTRY_t> popupList;
         QList<SUBPAGESET_t> subPageSet;
-        QList<DROPGROUP_t> dropGroups;
         QList<RESOURCE_t> resourceList;
         QList<DATASOURCE_t> dataSourceList;
         QList<PALETTELIST_t> paletteList;
+        QList<DROPGROUPS_t> dropgroups;
     }CONFMAIN_t;
 };
 
@@ -292,6 +304,7 @@ class TConfMain
         QList<ConfigMain::SUBPAGESET_t> getSubPageSetList(int id = -1);
         int getSubPageID(const QString& name);
         int getNextSubPageSetID();
+        QList<ConfigMain::DROPGROUPS_t> getDropGroups();
 
         bool haveDynamicResource(const QString& name);
 
