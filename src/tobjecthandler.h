@@ -428,6 +428,7 @@ namespace ObjHandler
         int ht{0};              // height
         int zo{0};              // Z-Order
         QString ddt;            // G5: Drag/Drop type (dr = draggable, dt = drop target)
+        QString ddg;            // G5: Drag/Drop group name. Only valid if ddt == "dr".
         QString hs;             // bounding, ...
         QString bs;             // Border style (circle, ...)
         FEEDBACK_t fb{FB_NONE}; // Feedback type (momentary, ...)
@@ -664,6 +665,11 @@ class TObjectHandler
         void setSubPageLayoutColor(const QColor& color, int instance=-1);
         QColor getSubPageLayoutColor(int instance=-1);
 
+        void setDragDropTarget(const QString &state) { mObject.ddt = state; }
+        QString getDragDropTarget() { return mObject.ddt; }
+
+        void setDragDropGroup(const QString &name) { mObject.ddg = name; }
+        QString getDragDropGroup() { return mObject.ddg; }
     private:
         bool compareBitmaps(const QList<ObjHandler::BITMAPS_t>& bm1, const QList<ObjHandler::BITMAPS_t>& bm2);
         ObjHandler::TOBJECT_t mObject;

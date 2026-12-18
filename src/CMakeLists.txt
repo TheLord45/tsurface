@@ -164,6 +164,9 @@ qt_add_executable(tsurface
     tpalettedialog.cpp
     tpalettedialog.h
     tpalettedialog.ui
+    tdroptargetdialog.cpp
+    tdroptargetdialog.h
+    tdroptargetdialog.ui
     telementbitmapselector.cpp
     telementbitmapselector.h
     telementwidgettext.cpp

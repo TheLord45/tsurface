@@ -34,6 +34,7 @@
 #include "telementlistviewcomponents.h"
 #include "tgraphics.h"
 #include "tconfmain.h"
+#include "tmaps.h"
 #include "terror.h"
 
 #define TTEXT_POPUPTYPE             1   // Popup only
@@ -584,7 +585,7 @@ void TPropertiesGeneral::setTable(STATE_TYPE stype, bool force)
                 if (mActObject.ddt == "dr")
                 {
                     mTable->setRowHidden(LIST_OBJECT_DROP_GROUP, false);            // ObjectDropGroup
-//                    setTableWidget(LIST_OBJECT_DROP_GROUP, 1, mActObject.ddt, W_COMBO, font);
+                    setTableWidget(LIST_OBJECT_DROP_GROUP, 1, mActObject.ddg, W_COMBO, font);
                 }
 
                 mTable->setRowHidden(LIST_OBJECT_TOUCH_STYLE, false);               // ObjectTouchStyle
@@ -1622,7 +1623,21 @@ TElementWidgetCombo *TPropertiesGeneral::makeObjectDropGroup(const QString& name
     DECL_TRACER("TPropertiesGeneral::makeObjectDropGroup(const QString& name)");
 
     TElementWidgetCombo *combo = new TElementWidgetCombo(name, mTable);
-    combo->setItemText(0, "none");
+    combo->addItem("none", 0);
+    QList<ConfigMain::DROPGROUPS_t> ddg = TConfMain::Current().getDropGroups();
+    QList<ConfigMain::DROPGROUPS_t>::iterator iter;
+    int idx = 1;
+
+    for (iter = ddg.begin(); iter != ddg.end(); ++iter)
+    {
+        combo->addItem(iter->name, idx);
+
+        if (iter->name == mActObject.ddg)
+            combo->setCurrentIndex(idx);
+
+        idx++;
+    }
+
     connect(combo, &TElementWidgetCombo::selectionChanged, this, &TPropertiesGeneral::onComboObjectDropGroup);
     return combo;
 }
@@ -2479,10 +2494,18 @@ void TPropertiesGeneral::onComboObjectDropGroup(const QString& text, const QVari
 {
     DECL_TRACER("TPropertiesGeneral::onComboObjectDropGroup(const QString& text, const QVariant& data, const QString& name)");
 
-    Q_UNUSED(text);
     Q_UNUSED(data);
     Q_UNUSED(name);
-    // TODO: Find out what it is for.
+    Maps::MAP_DRGM_T drgm;
+    drgm.bn = mPage->objects[mActObjectID]->getButtonName();
+    drgm.bt = mPage->objects[mActObjectID]->getButtonIndex();
+    drgm.pn = mPage->name;
+    drgm.pg = mPage->pageID;
+    drgm.dgn = text;
+    drgm.dgid = TConfMain::Current().getDragDropGroupID(text);
+
+    if (drgm.dgid >= 0)
+        TMaps::Current().addGroupDrgm(drgm);
 }
 
 void TPropertiesGeneral::onComboObjectTouchStyle(const QString& text, const QVariant& data, const QString& name)

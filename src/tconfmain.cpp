@@ -28,6 +28,9 @@
 #include <QtXml/QDomDocument>
 #include <QtXml/QDomNodeList>
 #include <QtXml/QDomElement>
+#include <qdom.h>
+#include <qjsonarray.h>
+#include <qjsonobject.h>
 
 #include "tconfmain.h"
 #include "tpaneltypes.h"
@@ -476,10 +479,27 @@ bool TConfMain::readProject(const QString& path)
     for (int i = 0; i < dropGroups.count(); ++i)
     {
         QJsonObject dropGroup = dropGroups[i].toObject();
-        DROPGROUP_t dg;
+        DROPGROUPS_t dg;
         dg.id = dropGroup.value("id").toInt();
         dg.name = dropGroup.value("name").toString();
-        mConfMain->dropGroups.append(dg);
+
+        QJsonArray dgItems = dropGroup.value("dgItems").toArray();
+
+        for (int j = 0; j < dgItems.count(); ++j)
+        {
+            QJsonObject item = dgItems[j].toObject();
+            DGITEMS_t dgItem;
+            dgItem.index = item.value("index").toInt(0);
+            dgItem.pgID = item.value("pgID").toInt(0);
+            dgItem.pgName = item.value("pgName").toString();
+            dgItem.btnID = item.value("btnID").toInt(0);
+            dgItem.btnName = item.value("btnName").toString();
+            dgItem.port = item.value("port").toInt(0);
+            dgItem.code = item.value("code").toInt(0);
+            dg.dgItems.append(dgItem);
+        }
+
+        mConfMain->dropgroups.append(dg);
     }
 
     QJsonArray dataSourceList = root.value("dataSourceList").toArray();
@@ -599,22 +619,16 @@ bool TConfMain::readProjectAMX(const QString& path)
     }
 
     // Parse subPageSets
-    QDomNodeList subPageSets = root.elementsByTagName("subPageSets");
+    QDomElement subPageSets = root.firstChildElement("subPageSets");
 
-    for (int i = 0; i < subPageSets.count(); ++i)
-    {
-        QDomElement pageSet = subPageSets.at(i).toElement();
-        parseSubPageSet(pageSet);
-    }
+    if (!subPageSets.isNull())
+        parseSubPageSet(subPageSets);
 
     // Parse dropGroups
-    QDomNodeList dropGroups = root.elementsByTagName("dropGroups");
+    QDomElement dropGroups = root.firstChildElement("dropGroups");
 
-    for (int i = 0; i < dropGroups.count(); ++i)
-    {
-        QDomElement dg = dropGroups.at(i).toElement();
-        parseDropGroups(dg);
-    }
+    if (!dropGroups.isNull())
+        parseDropGroups(dropGroups);
 
     // Parse resourceList
     QDomElement resourceList = root.firstChildElement("resourceList");
@@ -1032,13 +1046,31 @@ void TConfMain::saveProject()
     root.insert("subPageSets", subPageSets);
 
     QJsonArray dropGroups;
-    QList<DROPGROUP_t>::Iterator dgIter;
+    QList<DROPGROUPS_t>::Iterator dgIter;
 
-    for (dgIter = mConfMain->dropGroups.begin(); dgIter != mConfMain->dropGroups.end(); ++dgIter)
+    for (dgIter = mConfMain->dropgroups.begin(); dgIter != mConfMain->dropgroups.end(); ++dgIter)
     {
         QJsonObject dropGroup;
         dropGroup.insert("id", dgIter->id);
         dropGroup.insert("name", dgIter->name);
+
+        QJsonArray dgItems;
+        QList<DGITEMS_t>::Iterator dgIterItems;
+
+        for (dgIterItems = dgIter->dgItems.begin(); dgIterItems != dgIter->dgItems.end(); ++dgIterItems)
+        {
+            QJsonObject item;
+            item.insert("index", dgIterItems->index);
+            item.insert("pgID", dgIterItems->pgID);
+            item.insert("pgName", dgIterItems->pgName);
+            item.insert("btnID", dgIterItems->btnID);
+            item.insert("btnName", dgIterItems->btnName);
+            item.insert("port", dgIterItems->port);
+            item.insert("code", dgIterItems->code);
+            dgItems.append(item);
+        }
+
+        dropGroup.insert("dgItems", dgItems);
         dropGroups.append(dropGroup);
     }
 
@@ -1297,6 +1329,35 @@ int TConfMain::getNextSubPageSetID()
     return ID + 1;
 }
 
+QList<DROPGROUPS_t> TConfMain::getDropGroups()
+{
+    DECL_TRACER("TConfMain::getDropGroups()");
+
+    return mConfMain->dropgroups;
+}
+
+void TConfMain::setDropGroups(const QList<DROPGROUPS_t> &groups)
+{
+    DECL_TRACER("TConfMain::setDropGroups(const QList<DROPGROUPS_t> &groups)");
+
+    mConfMain->dropgroups = groups;
+}
+
+int TConfMain::getDragDropGroupID(const QString &name)
+{
+    DECL_TRACER("TConfMain::getDragDropGroupID(const QString &name)");
+
+    QList<DROPGROUPS_t>::iterator iter;
+
+    for (iter = mConfMain->dropgroups.begin(); iter != mConfMain->dropgroups.end(); ++iter)
+    {
+        if (iter->name == name)
+            return iter->id;
+    }
+
+    return -1;
+}
+
 QString TConfMain::getUrl(const ConfigMain::DATASOURCE_t& data)
 {
     DECL_TRACER("TConfMain::getUrl(const ConfigMain::DATASOURCE_t& data)");
@@ -1497,11 +1558,29 @@ void TConfMain::parseDropGroups(const QDomElement& dropGroups)
 
     for (int i = 0; i < groups.count(); ++i)
     {
-        DROPGROUP_t dg;
         QDomElement entry = groups.at(i).toElement();
+        DROPGROUPS_t dg;
         dg.id = entry.attribute("id").toInt();
         dg.name = entry.firstChildElement("name").text();
-        mConfMain->dropGroups.append(dg);
+
+        QDomElement item = entry.firstChildElement("dgItems");
+        QDomNodeList items = entry.elementsByTagName("dgItem");
+
+        for (int j = 0; j < items.count(); ++j)
+        {
+            QDomElement ditem = items.at(j).toElement();
+            DGITEMS_t item;
+            item.index = ditem.attribute("index").toInt();
+            item.pgID = ditem.firstChildElement("pgID").text().toInt();
+            item.pgName = ditem.firstChildElement("pgName").text();
+            item.btnID = ditem.firstChildElement("btnID").text().toInt();
+            item.btnName = ditem.firstChildElement("btnName").text();
+            item.port = ditem.firstChildElement("port").text().toInt();
+            item.code = ditem.firstChildElement("code").text().toInt();
+            dg.dgItems.append(item);
+        }
+
+        mConfMain->dropgroups.append(dg);
     }
 }
 

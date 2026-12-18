@@ -28,7 +28,6 @@
 
 #include "tmaps.h"
 #include "tpagehandler.h"
-#include "tconfmain.h"
 #include "terror.h"
 #include "tmisc.h"
 
@@ -369,6 +368,215 @@ MAP_DDSM_T TMaps::getListviewByNumbers(int bt, int page)
     return MAP_DDSM_T();
 }
 
+MAP_DRGM_T TMaps::getAssociatedSource(const QString &group, int pageID, int bi)
+{
+    DECL_TRACER("TMaps::getAssociatedSource(const QString &group, int pageID, int bi)");
+
+    vector<MAP_DRGM_T>::iterator iter;
+
+    for (iter = mMap.map_drgm.begin(); iter != mMap.map_drgm.end(); ++iter)
+    {
+        if (iter->dgn == group && iter->pg == pageID && iter->bt == bi)
+            return *iter;
+    }
+
+    return MAP_DRGM_T();
+}
+
+void TMaps::setAssociatedSource(const QString &group, int pageID, int bi)
+{
+    DECL_TRACER("TMaps::setAssociatedSource(const QString & group, int pageID, int bi)");
+
+    // Make sure the entry doesn't already exist.
+    MAP_DRGM_T drgm = getAssociatedSource(group, pageID, bi);
+
+    if (drgm.dgid > 0)
+        return;
+
+    drgm.dgid = countAssociatedGroup(group) + 1;
+    drgm.pg = pageID;
+    drgm.bt = bi;
+
+    TObjectHandler *obj = TPageHandler::Current().getObjectHandler(pageID, bi);
+
+    if (!obj)
+    {
+        MSG_WARNING("Button " << bi << " on page " << pageID << " not found!");
+        return;
+    }
+
+    drgm.bn = obj->getButtonName();
+
+    Page::PAGE_t *page = TPageHandler::Current().getPage(pageID);
+
+    if (!page)
+    {
+        MSG_WARNING("Page " << pageID << " not found!");
+        return;
+    }
+
+    drgm.pn = page->name;
+    mMap.map_drgm.push_back(drgm);
+}
+
+QList<MAP_DRGM_T> TMaps::getDragableButtons(const QString & group)
+{
+    DECL_TRACER("TMaps::getAllAssociatedSources(const QString & group)");
+
+    QList<MAP_DRGM_T> list;
+    vector<MAP_DRGM_T>::iterator iter;
+
+    for (iter = mMap.map_drgm.begin(); iter != mMap.map_drgm.end(); ++iter)
+    {
+        if (iter->dgn == group)
+            list.append(*iter);
+    }
+
+    return list;
+}
+void TMaps::renameGroupDrgm(const QString &old, const QString &group)
+{
+    DECL_TRACER("TMaps::renameGroupDrgm(const QString &old, const QString &group)");
+
+    vector<MAP_DRGM_T>::iterator iter;
+
+    for (iter = mMap.map_drgm.begin(); iter != mMap.map_drgm.end(); ++iter)
+    {
+        if (iter->dgn == old)
+            iter->dgn = group;
+    }
+}
+
+void TMaps::deleteGroupDrgm(const QString &group)
+{
+    DECL_TRACER("TMaps::deleteGroupDrgm(const QString &group)");
+
+    bool found = false;
+    vector<MAP_DRGM_T>::iterator iter;
+
+    do
+    {
+        found = false;
+
+        for (iter = mMap.map_drgm.begin(); iter != mMap.map_drgm.end(); ++iter)
+        {
+            if (iter->dgn == group)
+            {
+                mMap.map_drgm.erase(iter);
+                found = true;
+                break;
+            }
+        }
+    }
+    while (found);
+}
+
+void TMaps::addGroupDrtm(const Maps::MAP_DRTM_T &drtm)
+{
+    DECL_TRACER("TMaps::addGroupDrtm(const Maps::MAP_DRTM_T &drtm)");
+
+    // Make sure that the entry doesn't already exist
+    vector<Maps::MAP_DRTM_T>::iterator iter;
+
+    for (iter = mMap.map_drtm.begin(); iter != mMap.map_drtm.end(); ++iter)
+    {
+        if (iter->bt == drtm.bt && iter->pg == drtm.pg)
+        {
+            iter->bn = drtm.bn;
+            iter->pn = drtm.pn;
+            return;
+        }
+    }
+
+    mMap.map_drtm.push_back(drtm);
+}
+
+void TMaps::addGroupDrgm(const Maps::MAP_DRGM_T &drgm)
+{
+    DECL_TRACER("TMaps::addGroupDrtm(const Maps::MAP_DRGM_T &drgm)");
+
+    // Make sure that the entry doesn't already exist
+    vector<Maps::MAP_DRGM_T>::iterator iter;
+
+    for (iter = mMap.map_drgm.begin(); iter != mMap.map_drgm.end(); ++iter)
+    {
+        if (iter->bt == drgm.bt && iter->pg == drgm.pg)
+        {
+            iter->bn = drgm.bn;
+            iter->pn = drgm.pn;
+            iter->dgn = drgm.dgn;
+            iter->dgid = drgm.dgid;
+            return;
+        }
+    }
+
+    mMap.map_drgm.push_back(drgm);
+}
+
+/**
+ * @brief TMaps::getDropTargetButtons
+ *
+ * The methos retuns all entries which are not part of the list \b groups. It
+ * checks also the actual group \b gr, and returns only everything not int
+ * \b groups regarding to the group \b gr.
+ *
+ * @param groups    A list of groups and items
+ * @param gr        The actual selected group
+ * @return A list of items representing the available drop target items, which
+ * can be selected.
+ */
+QList<MAP_DRTM_T> TMaps::getDropTargetButtons(const QList<ConfigMain::DROPGROUPS_t> &groups, const QString &gr)
+{
+    DECL_TRACER("TMaps::getDropTargetButtons(const QList<ConfigMain::DROPGROUPS_t> &groups, const QString &gr)");
+
+    QList<MAP_DRTM_T> list;
+    vector<MAP_DRTM_T>::iterator iter;
+
+    for (iter = mMap.map_drtm.begin(); iter != mMap.map_drtm.end(); ++iter)
+    {
+        bool ignore = false;
+        QList<ConfigMain::DROPGROUPS_t>::const_iterator dgIter;
+
+        for (dgIter = groups.cbegin(); dgIter != groups.cend(); ++dgIter)
+        {
+            if (dgIter->name == gr)
+            {
+                QList<ConfigMain::DGITEMS_t>::const_iterator itIter;
+
+                for (itIter = dgIter->dgItems.cbegin(); itIter != dgIter->dgItems.cend(); ++itIter)
+                {
+                    if (itIter->btnID == iter->bt && itIter->pgID == iter->pg)
+                    {
+                        ignore = true;
+                        break;
+                    }
+                }
+            }
+        }
+
+        if (!ignore)
+            list.append(*iter);
+    }
+
+    return list;
+}
+
+int TMaps::countAssociatedGroup(const QString &group)
+{
+    DECL_TRACER("TMaps::countAssociatedGroup(const QString &group)");
+
+    int cnt = 0;
+    vector<MAP_DRGM_T>::iterator iter;
+
+    for (iter = mMap.map_drgm.begin(); iter != mMap.map_drgm.end(); ++iter)
+    {
+        if (iter->dgn == group)
+            cnt++;
+    }
+
+    return cnt;
+}
+
 MAP_T TMaps::getButtonByNumber(int num, int page)
 {
     DECL_TRACER("TMaps::getButtonByNumber(int num)");
@@ -525,6 +733,35 @@ bool TMaps::readMaps(const QString& path, const QString& file)
 
     // TODO: Add evpf data
 
+    // Drag/Drop targets
+    QJsonArray drtm = root.value("drtm").toArray();
+
+    for (int i = 0; i < drtm.count(); ++i)
+    {
+        QJsonObject me = drtm[i].toObject();
+        MAP_DRTM_T m;
+        m.pg = me.value("pg").toInt(0);
+        m.bt = me.value("bt").toInt(0);
+        m.pn = me.value("pn").toString();
+        m.bn = me.value("bn").toString();
+        mMap.map_drtm.push_back(m);
+    }
+
+    QJsonArray drgm = root.value("drgm").toArray();
+
+    for (int i = 0; i < drgm.count(); ++i)
+    {
+        QJsonObject me = drgm[i].toObject();
+        MAP_DRGM_T m;
+        m.dgid = me.value("dgid").toInt(0);
+        m.dgn = me.value("dgn").toString();
+        m.pg = me.value("pg").toInt(0);
+        m.bt = me.value("bt").toInt(0);
+        m.pn = me.value("pn").toString();
+        m.bn = me.value("bn").toString();
+        mMap.map_drgm.push_back(m);
+    }
+
     mInitialized = true;
     return true;
 }
@@ -657,9 +894,81 @@ bool TMaps::writeMaps(const QString& path, const QString& file)
 
         root.insert("ddsm", ddsm);
     }
-    // TODO: Add code to write system resources (do we need them?)
+    // Write system resources (do we need them?)
+    if (!mMap.map_spvm.empty())
+    {
+        QJsonArray spvm;
+        vector<MAP_SPVM_T>::iterator iter;
 
-    // TODO: Add code to write G5 evpf structure (what is it for?)
+        for (iter = mMap.map_spvm.begin(); iter != mMap.map_spvm.end(); ++iter)
+        {
+            QJsonObject me;
+            me.insert("pg", iter->pg);
+            me.insert("bt", iter->bt);
+            me.insert("sp", iter->sp);
+            spvm.append(me);
+        }
+
+        root.insert("spvm", spvm);
+    }
+    // Write G5 evpf structure (what is it for?)
+    if (!mMap.map_evpf.empty())
+    {
+        QJsonArray evpf;
+        vector<MAP_EVPF_T>::iterator iter;
+
+        for (iter = mMap.map_evpf.begin(); iter != mMap.map_evpf.end(); ++iter)
+        {
+            QJsonObject me;
+            me.insert("a", iter->a);
+            me.insert("t", iter->t);
+            me.insert("pg", iter->pg);
+            me.insert("bt", iter->bt);
+            me.insert("ev", iter->ev);
+            me.insert("ai", iter->ai);
+            evpf.append(me);
+        }
+
+        root.insert("evpf", evpf);
+    }
+
+    if (!mMap.map_drtm.empty())
+    {
+        QJsonArray drtm;
+        vector<MAP_DRTM_T>::iterator iter;
+
+        for (iter = mMap.map_drtm.begin(); iter != mMap.map_drtm.end(); ++iter)
+        {
+            QJsonObject me;
+            me.insert("pg", iter->pg);
+            me.insert("bt", iter->bt);
+            me.insert("pn", iter->pn);
+            me.insert("bn", iter->bn);
+            drtm.append(me);
+        }
+
+        root.insert("drtm", drtm);
+    }
+
+    if (!mMap.map_drgm.empty())
+    {
+        QJsonArray drgm;
+        vector<MAP_DRGM_T>::iterator iter;
+
+        for (iter = mMap.map_drgm.begin(); iter != mMap.map_drgm.end(); ++iter)
+        {
+            QJsonObject me;
+            me.insert("dgid", iter->dgid);
+            me.insert("dgn", iter->dgn);
+            me.insert("pg", iter->pg);
+            me.insert("bt", iter->bt);
+            me.insert("pn", iter->pn);
+            me.insert("bn", iter->bn);
+            drgm.append(me);
+        }
+
+        root.insert("drgm", drgm);
+    }
 
     // Write JSON to file
     QJsonDocument doc;
@@ -710,12 +1019,10 @@ bool TMaps::parseAMXMaps(const QString& xmlFilePath)
     }
 
     // Parse <cm>, <am>, <lm>, <bm>, <cmdm>, <evpf>, <evaw>, <spvm> sections if present
-    QStringList sections = {"cm", "am", "lm", "bm", "sm", "pm", "cmdm", "strm", "evpf", "evaw", "spvm", "ddsm"};
+    QStringList sections = {"cm", "am", "lm", "bm", "sm", "pm", "cmdm", "strm", "evpf", "evaw", "spvm", "ddsm", "drtm", "drgm" };
 
     for (const QString &sectionName : sections)
-    {
         parseSection(root, sectionName);
-    }
 
     QFile file(xmlFilePath);
     file.remove();
@@ -749,12 +1056,15 @@ void TMaps::parseMeElement(const QDomElement &me, const QString& sectionName)
     int sl = 0;
     int a = 0;
     int ai = 0;
+    int sp = 0;
+    int dgid = 0;       // drop group ID
     QString ev;
     QString t;
     QString si;
     QString src;
     QString dds;
     QString ddmn;
+    QString dgn;        // drop group name
 
     // Optional elements
     if (!me.firstChildElement("ax").isNull())
@@ -793,11 +1103,20 @@ void TMaps::parseMeElement(const QDomElement &me, const QString& sectionName)
     if (!me.firstChildElement("src").isNull())
         src = me.firstChildElement("src").text();
 
+    if (!me.firstChildElement("sp").isNull())
+        sp = me.firstChildElement("sp").text().toInt();
+
     if (!me.firstChildElement("dds").isNull())
         dds = me.firstChildElement("dds").text();
 
     if (!me.firstChildElement("ddmn").isNull())
         ddmn = me.firstChildElement("ddmn").text();
+
+    if (!me.firstChildElement("dgid").isNull())
+        dgid = me.firstChildElement("dgid").text().toInt();
+
+    if (!me.firstChildElement("dgn").isNull())
+        dgn = me.firstChildElement("dgn").text();
 
     // Parse <ais> if present (list of <ai>)
     QDomElement ais = me.firstChildElement("ais");
@@ -874,6 +1193,13 @@ void TMaps::parseMeElement(const QDomElement &me, const QString& sectionName)
         evpf.t = t;
         mMap.map_evpf.push_back(evpf);
     }
+    else if (sectionName == "spvm")
+    {
+        MAP_SPVM_T spvm;
+        spvm.pg = pg;
+        spvm.bt = bt;
+        spvm.sp = sp;
+    }
     else if (sectionName == "sm")
     {
         mMap.map_sm.push_back(si);
@@ -888,6 +1214,26 @@ void TMaps::parseMeElement(const QDomElement &me, const QString& sectionName)
         pm.pn = pn;
         pm.t = t;
         mMap.map_pm.push_back(pm);
+    }
+    else if (sectionName == "drtm")
+    {
+        MAP_DRTM_T drtm;
+        drtm.pg = pg;
+        drtm.bt = bt;
+        drtm.pn = pn;
+        drtm.bn = bn;
+        mMap.map_drtm.push_back(drtm);
+    }
+    else if (sectionName == "drgm")
+    {
+        MAP_DRGM_T drgm;
+        drgm.dgid = dgid;
+        drgm.dgn = dgn;
+        drgm.pg = pg;
+        drgm.bt = bt;
+        drgm.pn = pn;
+        drgm.bn = bn;
+        mMap.map_drgm.push_back(drgm);
     }
 }
 

@@ -1046,6 +1046,7 @@ QJsonArray TPageHandler::getObjects(const QList<TObjectHandler *>& objects)
 
         INSERTJ(bt, "stateCount", e.stateCount, 0);
         INSERTJ(bt, "ddt", e.ddt, "");
+        INSERTJ(bt, "ddg", e.ddg, "");
         INSERTJ(bt, "rm", e.rm, 0);
         INSERTJ(bt, "nu", e.nu, 2);
         INSERTJ(bt, "nd", e.nd, 2);
@@ -1558,6 +1559,7 @@ void TPageHandler::parseObjects(PAGE_t *page, const QJsonArray& obj)
         object.lds = jo.value("lds").toString();    // G5 Listview: Dynamic data source
         object.ldm = jo.value("ldm").toString();    // G5 Listview: Internal distinct name?
         object.ddt = jo.value("ddt").toString();    // G5: Drag/Drop type (dr = draggable, dt = drop target)
+        object.ddg = jo.value("ddg").toString();    // G5: Drag/Drop group name. Only if ddt == "dr"!
         object.so = jo.value("so").toInt(1);        // String output port
         object.co = jo.value("co").toInt(1);        // Command port
 
@@ -2330,6 +2332,9 @@ void TPageHandler::parseButton(PAGE_t *page, const QDomElement &button)
 
     if (!button.firstChildElement("ddt").isNull())
         object.ddt = button.firstChildElement("ddt").text();
+
+    if (!button.firstChildElement("ddg").isNull())
+        object.ddg = button.firstChildElement("ddg").text();
 
     if (!button.firstChildElement("inputType").isNull())
         object.inputType = button.firstChildElement("inputType").text().toInt();
