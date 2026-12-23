@@ -244,6 +244,7 @@ class TConfMain
         void renamePopup(int num, const QString& name);
         void deletePage(const QString& name);
         void deletePopup(const QString& name);
+        void deleteDragDropGroup(const QString &name);
         bool readProject(const QString& path);
         void saveProject();
         void removeDynamicImage(const QString& name);

@@ -24,6 +24,7 @@
 #include <qtpreprocessorsupport.h>
 
 #include "tdroptargetdialog.h"
+#include "tundoredo.h"
 #include "tconfmain.h"
 #include "tmaps.h"
 #include "tobjecthandler.h"
@@ -31,6 +32,9 @@
 #include "terror.h"
 
 using std::vector;
+using std::string;
+
+const QString thisTag("DropTarget");
 
 TDropTargetDialog::TDropTargetDialog(QWidget *parent)
     : QDialog(parent),
@@ -39,6 +43,11 @@ TDropTargetDialog::TDropTargetDialog(QWidget *parent)
     DECL_TRACER("TDropTargetDialog::TDropTargetDialog(QWidget *parent)");
 
     ui->setupUi(this);
+
+    mUr = new TUndoRedo(this);
+    connect(mUr, &TUndoRedo::undoObjects, this, &TDropTargetDialog::onUndoObjects);
+    connect(mUr, &TUndoRedo::redoObjects, this, &TDropTargetDialog::onRedoObjects);
+
     init();
 }
 
@@ -47,6 +56,11 @@ TDropTargetDialog::~TDropTargetDialog()
     DECL_TRACER("TDropTargetDialog::~TDropTargetDialog()");
 
     delete ui;
+
+    disconnect(mUr, &TUndoRedo::undoObjects, this, &TDropTargetDialog::onUndoObjects);
+    disconnect(mUr, &TUndoRedo::redoObjects, this, &TDropTargetDialog::onRedoObjects);
+
+    delete mUr;
 }
 
 void TDropTargetDialog::init()
@@ -234,6 +248,35 @@ void TDropTargetDialog::update(const QString &group)
     }
 }
 
+int TDropTargetDialog::getGroupIndex()
+{
+    DECL_TRACER("TDropTargetDialog::getGroupIndex()");
+
+    int idx = -1;
+
+    for (int i = 0; i < mGroups.size(); ++i)
+    {
+        QList<ConfigMain::DROPGROUPS_t>::iterator iter;
+
+        for (iter = mGroups.begin(); iter != mGroups.end(); ++iter)
+        {
+            if (iter->id == i)
+            {
+                idx = i;
+                break;
+            }
+        }
+
+        if (idx >= 0)
+            break;
+    }
+
+    if (idx < 0)
+        idx = mGroups.size();
+
+    return idx;
+}
+
 void TDropTargetDialog::onSelectionChanged(const QItemSelection &selected, const QItemSelection &deselected)
 {
     DECL_TRACER("TDropTargetDialog::onSelectionChanged(const QItemSelection &selected, const QItemSelection &deselected)");
@@ -241,6 +284,26 @@ void TDropTargetDialog::onSelectionChanged(const QItemSelection &selected, const
     Q_UNUSED(deselected);
     ui->pushButtonDelete->setEnabled(!selected.empty());
     ui->pushButtonRename->setEnabled(!selected.empty());
+}
+
+void TDropTargetDialog::onUndoObjects(int number)
+{
+    DECL_TRACER("TDropTargetDialog::onUndoObjects(int number)");
+
+    if (number > 0)
+        ui->pushButtonUndo->setEnabled(true);
+    else
+        ui->pushButtonUndo->setEnabled(false);
+}
+
+void TDropTargetDialog::onRedoObjects(int number)
+{
+    DECL_TRACER("TDropTargetDialog::onRedoObjects(int number)");
+
+    if (number > 0)
+        ui->pushButtonRedo->setEnabled(true);
+    else
+        ui->pushButtonRedo->setEnabled(false);
 }
 
 void TDropTargetDialog::on_listViewDropTargets_clicked(const QModelIndex &index)
@@ -284,6 +347,13 @@ void TDropTargetDialog::on_pushButtonNew_clicked()
     if (!accepted || name.isEmpty() || doExist(name))
         return;
 
+    addGroup(name);
+}
+
+void TDropTargetDialog::addGroup(const QString &name)
+{
+    DECL_TRACER("TDropTargetDialog::addGroup(const QString &name)");
+
     QStandardItem *item = new QStandardItem(name);
     mModel->appendRow(item);
     ConfigMain::DROPGROUPS_t dgroup;
@@ -291,6 +361,7 @@ void TDropTargetDialog::on_pushButtonNew_clicked()
     dgroup.id = nextID();
     mGroups.append(dgroup);
     TConfMain::Current().setDropGroups(mGroups);
+    mUr->pushUndo(thisTag, UR_DROPGROUPNAME_ADD, dgroup.name.toStdString().c_str(), dgroup.name.length());
 }
 
 void TDropTargetDialog::on_pushButtonDelete_clicked()
@@ -347,6 +418,10 @@ void TDropTargetDialog::on_pushButtonDelete_clicked()
         {
             if (page->objects[i]->getButtonIndex() == drIter->bt)
             {
+                QString drtm = page->objects[i]->getDragDropTarget();
+                QString drgm = page->objects[i]->getDragDropGroup();
+                mUr->pushUndo(thisTag, UR_DRTM, drtm.data(), drtm.length());
+                mUr->pushUndo(thisTag, UR_DRGM, drgm.data(), drgm.length());
                 page->objects[i]->setDragDropTarget("");
                 page->objects[i]->setDragDropGroup("");
             }
@@ -355,6 +430,7 @@ void TDropTargetDialog::on_pushButtonDelete_clicked()
 
     TMaps::Current().deleteGroupDrgm(name);
     TConfMain::Current().setDropGroups(mGroups);
+    mUr->pushUndo(thisTag, UR_DROPGROUPNAME_DELETE, name.data(), name.length());
 }
 
 void TDropTargetDialog::on_pushButtonRename_clicked()
@@ -378,6 +454,13 @@ void TDropTargetDialog::on_pushButtonRename_clicked()
     if (!accepted || name.isEmpty() || doExist(name))
         return;
 
+    renameGroup(mActGroup, name);
+}
+
+void TDropTargetDialog::renameGroup(const QString& old, const QString &name)
+{
+    DECL_TRACER("TDropTargetDialog::renameGroup(const QString& old, const QString &name)");
+
     QItemSelectionModel *model = ui->listViewDropTargets->selectionModel();
 
     if (!model || !model->hasSelection())
@@ -388,17 +471,19 @@ void TDropTargetDialog::on_pushButtonRename_clicked()
 
     for (iter = mGroups.begin(); iter != mGroups.end(); ++iter)
     {
-        if (iter->name == mActGroup)
+        if (iter->name == old)
         {
             iter->name = name;
             mModel->item(idx)->setText(name);
+            QStringList names = { old, name };
+            mUr->pushUndo(thisTag, UR_DROPGROUPNAME_RENAME, &names, sizeof(names));
             break;
         }
 
         idx++;
     }
 
-    TMaps::Current().renameGroupDrgm(mActGroup, name);
+    TMaps::Current().renameGroupDrgm(old, name);
     // Rename the drag/drop group realy
     QList<Maps::MAP_DRGM_T> drgm = TMaps::Current().getDragableButtons(name);
     QList<Maps::MAP_DRGM_T>::iterator drIter;
@@ -427,13 +512,162 @@ void TDropTargetDialog::on_pushButtonRename_clicked()
 
 void TDropTargetDialog::on_pushButtonUndo_clicked()
 {
+    DECL_TRACER("TDropTargetDialog::on_pushButtonUndo_clicked()");
 
+    UR_t ur{UR_INVALID};
+    void *data{nullptr};
+    size_t size{0};
+
+    int handle = mUr->getFirstUndo(thisTag, &ur);
+    MSG_DEBUG("Got handle " << handle << " and ur: " << ur);
+
+    if (handle < 0)
+        return;
+
+    if (ur == UR_DROPGROUPNAME_ADD)
+    {
+        data = mUr->popUndo(thisTag, ur, &size);
+
+        if (!data)
+        {
+            MSG_WARNING("Got no undo add data!");
+            return;
+        }
+
+        string sname(static_cast<char *>(data), size);
+        MSG_DEBUG("Group name: " << sname << ". Size: " << size);
+        QString name(QString("%1").arg(sname));
+        QList<QStandardItem *> items = mModel->findItems(name);
+        MSG_DEBUG("Found " << items.size() << " items ...");
+
+        if (!items.empty())
+        {
+            mModel->removeRow(items[0]->row());
+
+            QList<ConfigMain::DROPGROUPS_t>::iterator iter;
+
+            for (iter = mGroups.begin(); iter != mGroups.end(); ++iter)
+            {
+                if (iter->name == name)
+                {
+                    mGroups.erase(iter);
+                    break;
+                }
+            }
+
+            TConfMain::Current().deleteDragDropGroup(name);
+        }
+    }
+    else if (ur == UR_DROPGROUPNAME_RENAME)
+    {
+        data = mUr->popUndo(thisTag, ur, &size);
+
+        if (!data)
+        {
+            MSG_WARNING("Got no undo rename data!");
+            return;
+        }
+
+        QStringList *list = static_cast<QStringList *>(data);
+
+        if (!list || list->size() != 2)
+        {
+            MSG_WARNING("Got invalid QStringList!");
+            return;
+        }
+
+        int idx = 0;
+        QList<ConfigMain::DROPGROUPS_t>::iterator iter;
+
+        for (iter = mGroups.begin(); iter != mGroups.end(); ++iter)
+        {
+            if (iter->name == list->at(1))
+            {
+                iter->name = list->at(0);
+                mModel->item(idx)->setText(iter->name);
+                break;
+            }
+
+            idx++;
+        }
+
+        TMaps::Current().renameGroupDrgm(list->at(1), list->at(0));
+        QList<Maps::MAP_DRGM_T> drgm = TMaps::Current().getDragableButtons(list->at(0));
+        QList<Maps::MAP_DRGM_T>::iterator drIter;
+
+        for (drIter = drgm.begin(); drIter != drgm.end(); ++drIter)
+        {
+            Page::PAGE_t *page = TPageHandler::Current().getPage(drIter->pg);
+
+            if (!page)
+            {
+                MSG_WARNING("Page " << drIter->pg << " not found!");
+                continue;
+            }
+
+            for (int i = 0; i < page->objects.size(); ++i)
+            {
+                if (page->objects[i]->getButtonIndex() == drIter->bt)
+                    page->objects[i]->setDragDropGroup(list->at(0));
+            }
+        }
+
+        TConfMain::Current().setDropGroups(mGroups);
+        mActGroup = list->at(0);
+    }
 }
 
 
 void TDropTargetDialog::on_pushButtonRedo_clicked()
 {
+    DECL_TRACER("TDropTargetDialog::on_pushButtonRedo_clicked()");
 
+    UR_t ur{UR_INVALID};
+    void *data{nullptr};
+    size_t size{0};
+
+    int handle = mUr->getFirstRedo(thisTag, &ur);
+    MSG_DEBUG("Got handle " << handle << " and ur: " << ur);
+
+    if (handle < 0)
+        return;
+
+    if (ur == UR_DROPGROUPNAME_ADD)
+    {
+        data = mUr->popRedo(thisTag, ur, &size);
+
+        if (!data)
+        {
+            MSG_WARNING("Got no redo add data!");
+            return;
+        }
+
+        string sname(static_cast<char *>(data), size);
+        MSG_DEBUG("Group name: " << sname << ". Size: " << size);
+        QString name(QString("%1").arg(sname));
+        addGroup(name);
+    }
+    else if (ur == UR_DROPGROUPNAME_RENAME)
+    {
+        data = mUr->popRedo(thisTag, ur, &size);
+
+        if (!data)
+        {
+            MSG_WARNING("Got no redo rename data!");
+            return;
+        }
+
+        QStringList *list = static_cast<QStringList *>(data);
+
+        if (list->size() != 2)
+        {
+            MSG_WARNING("Got invalid list of group names!");
+            delete list;
+            return;
+        }
+
+        renameGroup(list->at(1), list->at(0));
+    }
 }
 
 void TDropTargetDialog::on_tableViewMemberButtons_clicked(const QModelIndex &index)

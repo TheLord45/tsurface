@@ -241,6 +241,8 @@ qt_add_executable(tsurface
     tcolorpaletteswatch.h
     tqmap.cpp
     tqmap.h
+    tundoredo.cpp
+    tundoredo.h
     tfsfreader.cpp
     tfsfreader.h
     readtp4.cpp

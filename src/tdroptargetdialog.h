@@ -24,6 +24,7 @@
 
 class QStandardItemModel;
 class QItemSelection;
+class TUndoRedo;
 
 namespace Ui {
     class TDropTargetDialog;
@@ -39,6 +40,8 @@ class TDropTargetDialog : public QDialog
 
     protected:
         void onSelectionChanged(const QItemSelection &selected, const QItemSelection &deselected);
+        void onUndoObjects(int number);
+        void onRedoObjects(int number);
 
     private slots:
         void on_listViewDropTargets_clicked(const QModelIndex &index);
@@ -62,6 +65,9 @@ class TDropTargetDialog : public QDialog
         int nextID();
         QString getSelectedGroupName();
         void update(const QString &group);
+        int getGroupIndex();
+        void addGroup(const QString &name);
+        void renameGroup(const QString& old, const QString &name);
 
         Ui::TDropTargetDialog *ui;
 
@@ -75,6 +81,7 @@ class TDropTargetDialog : public QDialog
         int mAtTableSelected{-1};
 
         QList<ConfigMain::DROPGROUPS_t> mGroups;
+        TUndoRedo *mUr{nullptr};
 };
 
 #endif // TDROPTARGETDIALOG_H

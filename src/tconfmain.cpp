@@ -1358,6 +1358,22 @@ int TConfMain::getDragDropGroupID(const QString &name)
     return -1;
 }
 
+void TConfMain::deleteDragDropGroup(const QString &name)
+{
+    DECL_TRACER("TConfMain::deleteDagDropGroup(const QString &name)");
+
+    QList<DROPGROUPS_t>::iterator iter;
+
+    for (iter = mConfMain->dropgroups.begin(); iter != mConfMain->dropgroups.end(); ++iter)
+    {
+        if (iter->name == name)
+        {
+            mConfMain->dropgroups.erase(iter);
+            break;
+        }
+    }
+}
+
 QString TConfMain::getUrl(const ConfigMain::DATASOURCE_t& data)
 {
     DECL_TRACER("TConfMain::getUrl(const ConfigMain::DATASOURCE_t& data)");
